@@ -237,13 +237,13 @@ static void diagnosticarCurso(int n, float D, float vbat) {
 }
 
 bool autocalibrarValvula() {
-  if (POS_MAX_FECHAMENTO < 100.0f) {
-    // a autocalibração fecha até o batente: proibida enquanto houver limite
-    Serial.printf("# Autocalibracao BLOQUEADA: ela fecha a valvula ate o batente e o limite de\n"
-                  "#   fechamento e %.0f %% (POS_MAX_FECHAMENTO no config.h; 100 = sem limite).\n",
+    // A autocalibração é a ÚNICA rotina que ignora POS_MAX_FECHAMENTO: ela precisa
+  // do batente fechado para medir o curso. Roda bloqueante (~4 s), fora da malha
+  // de posição e do desarme por sobrepressão -> use SEM vazão no escapamento.
+  if (POS_MAX_FECHAMENTO < 100.0f)
+    Serial.printf("# AVISO: a autocalibracao fecha a valvula ATE O BATENTE (ignora o limite de %.0f %%).\n"
+                  "#   Rode com o motor do carro DESLIGADO (sem vazao no escapamento).\n",
                   POS_MAX_FECHAMENTO);
-    return false;
-  }
   Serial.println("# Autocalibracao: abre, fecha e abre de novo (~4 s)...");
   valv.falha = FV_OK;
   valv.motorBloqueado = false;

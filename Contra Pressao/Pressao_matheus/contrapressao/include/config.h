@@ -46,12 +46,12 @@ const float R_MOTOR        = 4.43f;
 
 const int   PWM_FREQ       = 20000;
 const int   PWM_RES        = 8;      // 0..255
-const int   PWM_CAL        = 200;    // autocalibração e busca de batente
-const int   PWM_MIN        = 150;    // abaixo disso a leitura de corrente fica ruim
-const int   PWM_MAX        = 200;    // = PWM_CAL: acima disso a partida satura o IS
+const int   PWM_CAL        = 170;    // autocalibração e busca de batente
+const int   PWM_MIN        = 120;    // abaixo disso a leitura de corrente fica ruim
+const int   PWM_MAX        = 170;    // = PWM_CAL: acima disso a partida satura o IS
 const float KP_POS         = 8.0f;   // PWM por % de erro de posição
 
-const float BANDA_PARTIR   = 1.5f;   // % de erro para começar a mover
+const float BANDA_PARTIR   = 5.0f;   // % de erro para começar a mover
 const float BANDA_PARAR    = 0.7f;   // % de erro para parar
 const float POS_FIM        = 1.0f;   // ref <= 1 % -> vai ao batente aberto; >= 99 % -> fechado
 
@@ -90,10 +90,10 @@ const uint32_t IS_ALERTA_MV   = 2850;  // aviso na autocalibração: sinal do IS
 // Valores usados sem autocalibração (ou até a primeira). Vêm da última
 // calibração bem-sucedida (12/11/2026). Rode 'h' e atualize aqui quando
 // mudar a fiação, o módulo ou a fonte.
-const float K_IS_FECHAR_PADRAO = 1037.0f;  // mV no pino por A, por unidade de duty
-const float K_IS_ABRIR_PADRAO  = 992.0f;
-const float KE_FECHAR_PADRAO   = 0.0332f;  // V por (%/s)
-const float KE_ABRIR_PADRAO    = 0.0410f;
+const float K_IS_FECHAR_PADRAO = 1347.0f;
+const float K_IS_ABRIR_PADRAO  = 1579.0f;
+const float KE_FECHAR_PADRAO   = 0.0536f;
+const float KE_ABRIR_PADRAO    = 0.0678f;
 
 // ============================================================ Sensor de pressão
 const float P_DIV_CIMA     = 10000.0f;
@@ -101,8 +101,10 @@ const float P_DIV_BAIXO    = 15000.0f;
 const float V_SENSOR_MIN   = 0.60f;    // abaixo: sensor desligado/defeito
 const float V_SENSOR_MAX   = 5.15f;    // acima: fora da faixa do ADC
 const float ZERO_TOL_V     = 0.08f;    // zero automático só se estiver a ±0,2 bar do zero da calibração
-const float TAU_FILTRO_P   = 0.10f;    // s, filtro passa-baixa da pressão (pulsos do escapamento)
-
+// Média móvel da pressão: média das últimas N leituras da malha externa (20 ms cada).
+// N = 10 -> janela de 200 ms, atraso médio de ~90 ms (≈ o filtro de 0,1 s antigo).
+// 1 = sem filtro (máximo 50).
+const uint8_t N_MEDIA_MOVEL_P = 10;
 // Compensação térmica do zero (bar por °C). 0 até medir no teste de aquecimento.
 const float COEF_ZERO_BAR_POR_C = 0.0f;
 const float TEMP_FIXA      = 25.0f;    // °C, enquanto o sensor de temperatura não estiver ligado

@@ -78,3 +78,24 @@ bool zerarSensorPressao(float temperaturaC, float *vMedido = nullptr) {
   tZero = temperaturaC;
   return true;
 }
+
+// ---- Média móvel da pressão (malha externa, 50 Hz)
+// Buffer circular com soma corrente; a soma é recalculada a cada volta
+// completa para não acumular erro de arredondamento do float.
+static float   mmBuf[N_MEDIA_MOVEL_P];
+static uint8_t mmIdx = 0, mmN = 0;
+static float   mmSoma = 0.0f;
+
+float mediaMovelPressao(float p, bool reiniciar) {
+  if (reiniciar) { mmIdx = 0; mmN = 0; mmSoma = 0.0f; }
+  if (mmN == N_MEDIA_MOVEL_P) mmSoma -= mmBuf[mmIdx];   // sai a mais antiga
+  else mmN++;
+  mmBuf[mmIdx] = p;
+  mmSoma += p;
+  mmIdx = (mmIdx + 1) % N_MEDIA_MOVEL_P;
+  if (mmIdx == 0 && mmN == N_MEDIA_MOVEL_P) {            // recalcula a soma
+    mmSoma = 0.0f;
+    for (uint8_t k = 0; k < N_MEDIA_MOVEL_P; k++) mmSoma += mmBuf[k];
+  }
+  return mmSoma / mmN;
+}
