@@ -49,6 +49,10 @@ P.p0     = mean(E.p0_bar);        % bar, válvula aberta
 P.escala = mean(E.dp_bar);        % bar por unidade normalizada (Δp do degrau)
 P.K_ens  = E.K_bar_por_pct;       % ganhos de cada ensaio (faixa de incerteza do ganho)
 
+% degrau médio normalizado (para a curva de reação de Ziegler-Nichols)
+P.arq_degrau = fullfile(PASTA_ENSAIOS, 'degraus_mq_normalizado_dr60.mat');
+P.du_degrau  = 60;                % % de fechamento do degrau dos ensaios
+
 P.G = P.escala * P.G_norm;        % bar por % de fechamento -> ganhos em %/bar
 [num, den] = tfdata(P.G_norm, 'v');
 P.G_num = num;  P.G_den = den;

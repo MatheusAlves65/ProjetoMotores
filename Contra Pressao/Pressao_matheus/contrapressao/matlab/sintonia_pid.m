@@ -1,14 +1,19 @@
-%% SINTONIA_PID  Ziegler-Nichols e IMC sobre o tf1 (System Identification)
+%% SINTONIA_PID  Ziegler-Nichols (curva de reação) e IMC
 %
 % Planta de projeto: o tf1 de carrega_planta (hoje: degraus 0 -> 60 %),
 % levado para bar por % de fechamento:  G(s) = escala * tf1(s).
 %
-% Regras (todas a partir do degrau do tf1):
-%   Z-N curva de reação   tangente no ponto de inflexão -> L, T
-%   Z-N malha fechada     Ku e Pu pela margem de ganho do tf1
-%   IMC PI e PID          Rivera, Morari & Skogestad sobre o FOPDT (K, T, L_ef),
-%                         com lambda = 1, 2 e 3 x L_ef  (regra: lambda >= atraso)
-%     L_ef = L da tangente + Ts/2 (amostragem) + banda_partir / v_valv (válvula)
+% Regras:
+%   Z-N curva de reação   tangente no ponto de inflexão da curva MEDIDA (média
+%                         dos degraus comandados, P.arq_degrau) -> K, L, T;
+%                         P, PI e PID pela tabela clássica (curva_reacao_zn.m
+%                         desenha a figura)
+%   IMC (tabela)          modelo de 2ª ordem  K / [(tau s + 1)(sigma s + 1)]
+%                         (ou K / (tau^2 s^2 + 2 xi tau s + 1)), do tf1 sem o
+%                         zero no semiplano direito:
+%                           Kp = (tau + sigma)/(K lambda),  Ti = tau + sigma,
+%                           Td = tau sigma / (tau + sigma)
+%                         com lambda = LAMBDAS (constante de tempo da malha fechada)
 %   + referências: o que funcionou na bancada (250/600), o PID Tuner (se houver
 %     a variável C no arquivo de modelos) e o padrão do firmware
 %
@@ -30,42 +35,46 @@ K = dcgain(G);                                      % bar / %
 fprintf('tf1 em bar: K = %.6f bar/%%   polos %s   zeros %s   atraso %.3f s\n', K, ...
         mat2str(pole(G).', 3), mat2str(zero(G).', 3), P.G_atraso);
 
-% tangente no ponto de inflexão (curva de reação sobre o degrau do tf1)
-[yS, tS] = step(G, 3);
-dy = gradient(yS, tS);  [s_max, i] = max(dy);
-L  = tS(i) - yS(i) / s_max;                         % onde a tangente cruza o valor inicial
-T  = K / s_max;                                     % de L até cruzar o regime
-fprintf('Curva de reação do tf1:   L = %.4f s   T = %.4f s   (L/T = %.2f)\n', L, T, L/T);
+% Z-N: curva de reação MEDIDA (degrau comandado, a válvula está dentro)
+D   = load(P.arq_degrau);
+k   = D.t_s >= 0 & D.t_s <= 3;
+ZN  = tangente_inflexao(D.t_s(k), P.escala * D.pressao_bar(k), P.du_degrau, 7);
+fprintf('Curva de reação medida:   K = %.6f bar/%%   L = %.4f s   T = %.4f s   (L/T = %.2f)\n', ...
+        ZN.K, ZN.L, ZN.T, ZN.L/ZN.T);
 
-% Atraso EFETIVO da malha: o tf1 não vê a válvula nem a amostragem. Somam-se
-%   Ts/2 (segurador de ordem zero do PID) e o tempo de a válvula atravessar a
-%   banda da malha de posição (banda_partir / v_valv).
-L_ef = L + P.Ts/2 + P.banda_partir / P.v_valv;
-fprintf('Atraso efetivo da malha:  L_ef = %.4f s  (tf1 %.3f + Ts/2 %.3f + banda/v %.3f)\n', ...
-        L_ef, L, P.Ts/2, P.banda_partir / P.v_valv);
+% IMC pela tabela: denominador do tf1 na forma a2 s^2 + a1 s + a0
+%   (tau s + 1)(sigma s + 1) = tau sigma s^2 + (tau + sigma) s + 1
+%   -> tau + sigma = a1/a0 (= 2 xi tau)   e   tau sigma = a2/a0 (= tau^2)
+%   O zero no semiplano direito do tf1 fica de fora (a tabela não tem zero).
+[~, den] = tfdata(G, 'v');
+den = den(end-2:end);
+if numel(den) ~= 3 || den(1) == 0, error('sintonia_pid: o tf1 precisa ter 2 polos para a tabela do IMC'); end
+soma = den(2) / den(3);                             % tau + sigma  (= 2 xi tau)
+tsig = den(1) / den(3);                             % tau * sigma  (= tau^2)
+pol  = roots(den);
+fprintf('IMC (tabela): polos %s -> tau + sigma = %.4f s, tau*sigma = %.6f s^2', mat2str(pol.', 4), soma, tsig);
+if isreal(pol)
+    fprintf('  (tau = %.4f s, sigma = %.4f s)\n', -1/max(pol), -1/min(pol));
+else
+    fprintf('  (polos complexos: xi = %.3f)\n', soma / (2*sqrt(tsig)));
+end
+LAMBDAS = [0.4 0.6 0.8 1.0];                        % s
 
-% ganho e período críticos do tf1
-[Gm, ~, Wcg] = margin(G);
-Ku = Gm;  Pu = 2*pi / Wcg;
-fprintf('Malha fechada do tf1:     Ku = %.1f %%/bar   Pu = %.3f s\n\n', Ku, Pu);
+fprintf('\n');
 
 %% ------------------------------------------------------------ regras
 R = struct('nome', {}, 'Kp', {}, 'Ti', {}, 'Td', {});
 add = @(R, nome, Kp, Ti, Td) [R, struct('nome', nome, 'Kp', Kp, 'Ti', Ti, 'Td', Td)];
 
-% Ziegler-Nichols (curva de reação e oscilação sustentada)
-R = add(R, 'ZN-CR PI',  0.9*T/(K*L), L/0.3, 0);
-R = add(R, 'ZN-CR PID', 1.2*T/(K*L), 2*L,   0.5*L);
-R = add(R, 'ZN-MF PI',  0.45*Ku, Pu/1.2, 0);
-R = add(R, 'ZN-MF PID', 0.60*Ku, Pu/2,   Pu/8);
+% Ziegler-Nichols, curva de reação (tabela clássica) sobre a curva medida
+a = ZN.T / (ZN.K * ZN.L);
+R = add(R, 'ZN P',   a,     Inf,        0);
+R = add(R, 'ZN PI',  0.9*a, ZN.L/0.3,   0);
+R = add(R, 'ZN PID', 1.2*a, 2*ZN.L,     0.5*ZN.L);
 
-% IMC (Rivera, Morari & Skogestad) sobre o FOPDT K, T, L_ef  ->  lambda >= L_ef
-%   PI : Kp = T/(K(lambda+L)),          Ti = T
-%   PID: Kp = (2T+L)/(K(2lambda+L)),    Ti = T + L/2,  Td = T L/(2T+L)
-for m = [1 2 3]
-    lam = m * L_ef;
-    R = add(R, sprintf('IMC PI  l=%dL', m), T/(K*(lam + L_ef)), T, 0);
-    R = add(R, sprintf('IMC PID l=%dL', m), (2*T + L_ef)/(K*(2*lam + L_ef)), T + L_ef/2, T*L_ef/(2*T + L_ef));
+% IMC pela tabela (planta de 2ª ordem): um PID para cada lambda
+for lam = LAMBDAS
+    R = add(R, sprintf('IMC l=%.1f s', lam), soma/(K*lam), soma, tsig/soma);
 end
 for k = 1:numel(R)
     R(k).Ki = R(k).Kp / R(k).Ti;
@@ -142,7 +151,7 @@ else
     B = R(ib);
     fprintf('\nNenhuma regra atende a todos os critérios; a de menor sobressinal é %s.\n', B.nome);
 end
-save(fullfile(aqui, 'resultados_sintonia.mat'), 'R', 'B', 'P', 'Ku', 'Pu', 'L', 'T', 'L_ef', 'K');
+save(fullfile(aqui, 'resultados_sintonia.mat'), 'R', 'B', 'P', 'ZN', 'K', 'soma', 'tsig', 'LAMBDAS');
 
 %% ------------------------------------------------------------ figuras
 cores  = [lines(7); 0.35 0.35 0.35; 0.85 0.45 0.85; 0.55 0.35 0.15; 0.2 0.6 0.6; 0.6 0.6 0.2; 0.9 0.6 0.1; 0 0 0];
