@@ -31,6 +31,9 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
   bancada (entrada em AUTO ou mudança de setpoint). `custo_degrau.m` calcula
   J = w1·Mp/Mp_ref + w2·|e_ss|/e_ss,ref + w3·Tr/Tr_ref + w4·Ts/Ts_ref, com as referências
   tiradas de um controlador de base. Definições no cabeçalho de cada arquivo.
+- `identifica_fopdt.m`: modelo K e^(−θs)/(τs + 1) para o preditor de Smith, a partir de
+  degraus de posição em MANUAL (`m <pos>`). Descarta os degraus que invertem o sentido
+  (folga da válvula) ou ficam no ruído; devolve a tabela por degrau e o modelo médio.
 
 ```matlab
 B   = metricas_degrau('logs_base');                 % pasta com os logs do controlador de base
