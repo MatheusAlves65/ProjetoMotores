@@ -27,6 +27,17 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
 - `avalia_pid.m`: `[J, res] = avalia_pid([Kp Ki Kd], P, opc)` devolve o custo
   (ITAE + w_tv·TV + w_part·partidas/s) e as métricas. É a função-objetivo para o PSO/GA.
 - `plota_log.m`: lê um log do monitor serial e plota pressão/setpoint, posição e PWM.
+- `metricas_degrau.m`: extrai Mp, e_ss, Tr e Ts de cada degrau de setpoint dos logs da
+  bancada (entrada em AUTO ou mudança de setpoint). `custo_degrau.m` calcula
+  J = w1·Mp/Mp_ref + w2·|e_ss|/e_ss,ref + w3·Tr/Tr_ref + w4·Ts/Ts_ref, com as referências
+  tiradas de um controlador de base. Definições no cabeçalho de cada arquivo.
+
+```matlab
+B   = metricas_degrau('logs_base');                 % pasta com os logs do controlador de base
+ref = custo_degrau(B);                              % médias de B -> referências
+M   = metricas_degrau('logs_novo', 'grafico', true);
+J   = custo_degrau(M, ref);                         % J < 1: melhor que a base
+```
 
 Outros arquivos desta pasta:
 
