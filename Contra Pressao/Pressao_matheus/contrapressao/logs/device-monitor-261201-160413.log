@@ -1,0 +1,97 @@
+# Bateria: 12.75 V -> ok
+# Zero do sensor de pressao: 0.9913 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1037, abrir 992 mV/A | Ke fechar 0.0332, abrir 0.0410 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao 0.008 bar (ok) | temp 25.0 C
+# sensor: 0.995 V na saida = 597 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.991 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9913 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,240232,-0.002,0.0,-200
+# Batente aberto: estimativa estava em -1.0 % (erro -1.0 %)
+T,240332,-0.006,0.0,0
+T,240432,-0.005,0.0,0
+T,240532,-0.002,0.0,0
+T,240632,-0.007,0.0,0
+T,240732,-0.003,0.0,0
+T,240832,0.001,0.0,0
+T,240932,0.006,0.0,0
+T,241032,0.004,0.0,0
+T,241132,-0.004,0.0,0
+T,241232,-0.009,0.0,0
+T,241332,-0.002,0.0,0
+T,241432,-0.001,0.0,0
+T,241532,-0.004,0.0,0
+T,241632,-0.008,0.0,0
+T,241732,0.007,0.0,0
+T,241832,0.001,0.0,0
+T,241932,-0.004,0.0,0
+T,242032,-0.009,0.0,0
+T,242132,-0.002,0.0,0
+T,242232,-0.004,0.0,0
+T,242332,0.003,0.0,0
+T,242432,-0.015,0.0,0
+T,242532,-0.009,0.0,0
+T,242632,-0.001,0.0,0
+T,242732,0.005,0.0,0
+T,242832,-0.001,0.0,0
+T,242932,-0.012,0.0,0
+T,243032,0.008,0.0,0
+T,243132,-0.014,0.0,0
+T,243232,-0.021,0.0,0
+T,243332,-0.013,0.0,0
+T,243432,-0.023,0.0,0
+T,243532,-0.005,0.0,0
+T,243632,-0.007,0.0,0
+T,243732,-0.006,0.0,0
+T,243832,-0.003,0.0,0
+T,243932,0.013,0.0,0
+T,244032,-0.008,0.0,0
+T,244132,-0.005,0.0,0
+T,244232,-0.007,0.0,0
+T,244332,-0.009,0.0,0
+T,244432,-0.005,0.0,0
+T,244532,-0.006,0.0,0
+# telemetria a cada 0 ms
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.002 bar (ok) | temp 25.0 C
+# sensor: 0.990 V na saida = 594 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.991 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9913 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+# AVISO: a autocalibracao fecha a valvula ATE O BATENTE (ignora o limite de 90 %).
+#   Rode com o motor do carro DESLIGADO (sem vazao no escapamento).
+# Autocalibracao: abre, fecha e abre de novo (~4 s)...
+# FALHA valvula: IS (falha sinalizada pela BTS7960) -> motor desligado
+# Modo FALHA: PID desligado, valvula aberta. Use 'h' para recalibrar.
+# AVISO: a autocalibracao fecha a valvula ATE O BATENTE (ignora o limite de 90 %).
+#   Rode com o motor do carro DESLIGADO (sem vazao no escapamento).
+# Autocalibracao: abre, fecha e abre de novo (~4 s)...
+# FALHA valvula: IS (falha sinalizada pela BTS7960) -> motor desligado
+# Modo FALHA: PID desligado, valvula aberta. Use 'h' para recalibrar.
+# AVISO: a autocalibracao fecha a valvula ATE O BATENTE (ignora o limite de 90 %).
+#   Rode com o motor do carro DESLIGADO (sem vazao no escapamento).
+# Autocalibracao: abre, fecha e abre de novo (~4 s)...
+# Calibrada: curso fechar 782 ms, abrir 796 ms | Vbat 12.75 V
+#   k_IS fechar 1348, abrir 1573 mV/A | Ke fechar 0.0540, abrir 0.0685 V/(%/s)
+#   IS no batente: fechar 2386 mV, abrir 2785 mV | pior caso (PWM 170, 14,5 V): 2289 mV
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.008 bar (ok) | temp 25.0 C
+# sensor: 0.990 V na saida = 594 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.991 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9913 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?

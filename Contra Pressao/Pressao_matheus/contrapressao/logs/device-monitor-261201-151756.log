@@ -1,0 +1,51 @@
+# Bateria: 12.75 V -> ok
+# Zero do sensor de pressao: 0.9935 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1037, abrir 992 mV/A | Ke fechar 0.0332, abrir 0.0410 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.013 bar (ok) | temp 25.0 C
+# sensor: 0.988 V na saida = 593 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.994 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9935 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,201171,-0.014,0.0,-200
+# Batente aberto: estimativa estava em -0.4 % (erro -0.4 %)
+T,201271,-0.015,0.0,0
+T,201371,-0.007,0.0,0
+T,201471,-0.005,0.0,0
+T,201571,-0.012,0.0,0
+T,201671,-0.007,0.0,0
+T,201771,-0.003,0.0,0
+T,201871,-0.006,0.0,0
+T,201971,-0.007,0.0,0
+T,202071,-0.007,0.0,0
+T,202171,-0.004,0.0,0
+T,202271,-0.002,0.0,0
+T,202371,0.002,0.0,0
+T,202471,0.008,0.0,0
+T,202571,-0.000,0.0,0
+T,202671,-0.002,0.0,0
+T,202771,0.005,0.0,0
+T,202871,-0.002,0.0,0
+T,202971,0.001,0.0,0
+T,203071,-0.005,0.0,0
+# telemetria a cada 0 ms
+# Autocalibracao BLOQUEADA: ela fecha a valvula ate o batente e o limite de
+#   fechamento e 90 % (POS_MAX_FECHAMENTO no config.h; 100 = sem limite).
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.006 bar (ok) | temp 25.0 C
+# sensor: 0.992 V na saida = 595 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.994 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9935 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+# Autocalibracao BLOQUEADA: ela fecha a valvula ate o batente e o limite de
+#   fechamento e 90 % (POS_MAX_FECHAMENTO no config.h; 100 = sem limite).

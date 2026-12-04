@@ -1,0 +1,52 @@
+# Nao entendi 'device-monitor-261201-1'. Exemplo: 12.6
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# Bateria: 12.00 V -> ok
+# Zero do sensor de pressao: 0.9929 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1037, abrir 992 mV/A | Ke fechar 0.0332, abrir 0.0410 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao 0.018 bar (ok) | temp 25.0 C
+# sensor: 1.000 V na saida = 600 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.993 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 413.800  ki 2558.300  kd 20.040 | zero do sensor 0.9929 V
+# bateria: 12.00 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,34724,0.004,0.0,-200
+# Batente aberto: estimativa estava em -0.5 % (erro -0.5 %)
+T,34824,0.001,0.0,0
+T,34924,0.009,0.0,0
+T,35024,0.006,0.0,0
+T,35124,0.005,0.0,0
+T,35224,0.004,0.0,0
+T,35324,0.003,0.0,0
+T,35424,0.006,0.0,0
+T,35524,0.003,0.0,0
+T,35624,0.002,0.0,0
+T,35724,0.006,0.0,0
+T,35824,0.007,0.0,0
+T,35924,-0.001,0.0,0
+T,36024,0.002,0.0,0
+T,36124,0.003,0.0,0
+T,36224,0.005,0.0,0
+T,36324,0.012,0.0,0
+T,36424,0.003,0.0,0
+T,36524,0.005,0.0,0
+T,36624,0.004,0.0,0
+T,36724,0.007,0.0,0
+T,36824,0.008,0.0,0
+T,36924,0.006,0.0,0
+T,37024,0.003,0.0,0
+T,37124,0.003,0.0,0
+T,37224,0.004,0.0,0
+T,37324,0.005,0.0,0
+T,37424,0.006,0.0,0
+T,37524,0.003,0.0,0
+T,37624,0.005,0.0,0
+T,37724,0.003,0.0,0
+T,37824,0.008,0.0,0
+T,37924,-0.001,0.0,0

@@ -1,0 +1,83 @@
+
+# ===== Controle de contrapressao =====
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# Bateria: 12.68 V -> ok
+# Zero do sensor de pressao: 0.9997 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1347, abrir 1579 mV/A | Ke fechar 0.0536, abrir 0.0678 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao 0.020 bar (ok) | temp 25.0 C
+# sensor: 1.007 V na saida = 604 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 1.000 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9997 V
+# bateria: 12.68 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,188542,0.007,0.0,-200
+# Batente aberto: estimativa estava em -1.6 % (erro -1.6 %)
+T,188642,0.004,0.0,0
+T,188742,0.002,0.0,0
+T,188842,0.003,0.0,0
+T,188942,0.001,0.0,0
+T,189042,0.002,0.0,0
+T,189142,0.002,0.0,0
+T,189242,-0.005,0.0,0
+T,189342,0.002,0.0,0
+T,189442,0.004,0.0,0
+T,189542,0.008,0.0,0
+T,189642,0.006,0.0,0
+T,189742,0.007,0.0,0
+T,189842,0.009,0.0,0
+T,189942,0.006,0.0,0
+T,190042,0.010,0.0,0
+T,190142,0.006,0.0,0
+T,190242,0.011,0.0,0
+T,190342,-0.003,0.0,0
+T,190442,-0.000,0.0,0
+T,190542,0.003,0.0,0
+T,190642,-0.002,0.0,0
+T,190742,0.006,0.0,0
+T,190842,-0.001,0.0,0
+T,190942,0.002,0.0,0
+T,191042,0.004,0.0,0
+T,191142,0.004,0.0,0
+T,191242,0.025,0.0,0
+# telemetria a cada 0 ms
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao 0.002 bar (ok) | temp 25.0 C
+# sensor: 0.997 V na saida = 598 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 1.000 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9997 V
+# bateria: 12.68 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+# AVISO: a autocalibracao fecha a valvula ATE O BATENTE (ignora o limite de 90 %).
+#   Rode com o motor do carro DESLIGADO (sem vazao no escapamento).
+# Autocalibracao: abre, fecha e abre de novo (~4 s)...
+# Calibrada: curso fechar 792 ms, abrir 824 ms | Vbat 12.68 V
+#   k_IS fechar 1323, abrir 1607 mV/A | Ke fechar 0.0545, abrir 0.0706 V/(%/s)
+#   IS no batente: fechar 2329 mV, abrir 2830 mV | pior caso (PWM 170, 14,5 V): 2338 mV
+# MANUAL: valvula em 0.0 %

@@ -1,0 +1,59 @@
+
+# ===== Controle de contrapressao =====
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# Bateria: 12.75 V -> ok
+# Zero do sensor de pressao: 0.9949 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1037, abrir 992 mV/A | Ke fechar 0.0332, abrir 0.0410 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.006 bar (ok) | temp 25.0 C
+# sensor: 0.992 V na saida = 596 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.995 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 413.800  ki 2558.300  kd 20.040 | zero do sensor 0.9949 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,6232,-0.005,0.0,-200
+# Batente aberto: estimativa estava em -0.6 % (erro -0.6 %)
+T,6332,0.006,0.0,0
+T,6432,-0.002,0.0,0
+T,6532,-0.002,0.0,0
+T,6632,0.001,0.0,0
+T,6732,0.000,0.0,0
+T,6832,0.001,0.0,0
+T,6932,-0.008,0.0,0
+T,7032,-0.002,0.0,0
+T,7132,-0.002,0.0,0
+T,7232,-0.001,0.0,0
+T,7332,-0.003,0.0,0
+T,7432,0.000,0.0,0
+T,7532,0.009,0.0,0
+T,7632,-0.002,0.0,0
+T,7732,-0.001,0.0,0
+T,7832,0.002,0.0,0
+T,7932,0.002,0.0,0
+T,8032,-0.002,0.0,0
+T,8132,-0.005,0.0,0
+T,8232,0.001,0.0,0
+T,8332,-0.002,0.0,0
+T,8432,0.002,0.0,0
+T,8532,-0.001,0.0,0
+T,8632,-0.005,0.0,0
+T,8732,-0.014,0.0,0
+T,8832,-0.005,0.0,0
+T,8932,-0.007,0.0,0
+T,9032,-0.003,0.0,0
+# telemetria a cada 0 ms
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.007 bar (ok) | temp 25.0 C
+# sensor: 0.992 V na saida = 595 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.995 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 413.800  ki 2558.300  kd 20.040 | zero do sensor 0.9949 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?

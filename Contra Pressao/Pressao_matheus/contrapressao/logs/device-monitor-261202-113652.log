@@ -1,0 +1,78 @@
+
+# ===== Controle de contrapressao =====
+# >> Digite a tensao da bateria medida no multimetro (V) e Enter (minimo 11.8 V):
+# Bateria: 12.68 V -> ok
+# Zero do sensor de pressao: 0.9988 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1347, abrir 1579 mV/A | Ke fechar 0.0536, abrir 0.0678 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.000 bar (ok) | temp 25.0 C
+# sensor: 0.999 V na saida = 599 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.999 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9988 V
+# bateria: 12.68 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,7452,-0.003,0.0,-170
+T,7552,-0.012,0.0,-170
+T,7652,-0.013,0.0,-170
+T,7752,-0.015,0.0,-170
+T,7852,-0.010,0.0,-170
+T,7952,-0.011,0.0,-170
+T,8052,-0.010,0.0,-170
+T,8152,-0.011,0.0,-170
+T,8252,-0.013,0.0,-170
+T,8352,-0.006,0.0,-170
+T,8452,-0.008,0.0,-170
+T,8552,-0.009,0.0,-170
+T,8652,-0.008,0.0,-170
+T,8752,-0.008,0.0,-170
+T,8852,-0.008,0.0,-170
+T,8952,-0.007,0.0,-170
+T,9052,-0.006,0.0,-170
+T,9152,-0.004,0.0,-170
+T,9252,-0.006,0.0,-170
+T,9352,-0.016,0.0,-170
+# Aviso: batente assumido por tempo (corrente nao passou do limiar)
+T,9452,-0.007,0.0,0
+T,9552,-0.005,0.0,0
+T,9652,0.013,0.0,0
+T,9752,0.003,0.0,0
+T,9852,0.000,0.0,0
+T,9952,-0.003,0.0,0
+T,10052,-0.004,0.0,0
+T,10152,-0.007,0.0,0
+T,10252,-0.004,0.0,0
+T,10352,-0.006,0.0,0
+T,10452,-0.001,0.0,0
+T,10552,-0.010,0.0,0
+# telemetria a cada 0 ms
+# AVISO: a autocalibracao fecha a valvula ATE O BATENTE (ignora o limite de 90 %).
+#   Rode com o motor do carro DESLIGADO (sem vazao no escapamento).
+# Autocalibracao: abre, fecha e abre de novo (~4 s)...
+# Calibrada: curso fechar 924 ms, abrir 972 ms | Vbat 12.68 V
+#   k_IS fechar 1208, abrir 474 mV/A | Ke fechar 0.0509, abrir 0.0502 V/(%/s)
+#   IS no batente: fechar 1537 mV, abrir 603 mV | pior caso (PWM 170, 14,5 V): 1757 mV
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao -0.005 bar (ok) | temp 25.0 C
+# sensor: 0.988 V na saida = 593 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.999 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9988 V
+# bateria: 12.68 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+# DIAG: le os pinos parado e aciona o motor 300 ms para cada lado.
+#   Observe se a VALVULA SE MEXE nos dois sentidos.
+#   parado   GPIO35 IS_FECHAR 142 mV | GPIO34 IS_ABRIR 142 mV | GPIO32 pressao 603 mV | GPIO33 vbat 380 mV
+#   abrindo  PWM -170 | IS_FECHAR GPIO35:  142/ 142/ 142 mV | IS_ABRIR GPIO34:  142/2396/2560 mV  (min/media/max)
+#   fechando PWM +170 | IS_FECHAR GPIO35:  142/ 152/ 662 mV | IS_ABRIR GPIO34:  142/ 142/ 142 mV  (min/media/max)
+#   Esperado: parado ~0-150 mV nos IS; movendo, o IS do lado ativo sobe
+#   (centenas de mV a ~2 V) e o do outro lado fica ~0-150 mV. >3000 mV = saturado/falha.
+#   Posicao perdida: voltando ao batente aberto para referenciar.
+# Batente aberto: estimativa estava em -2.0 % (erro -2.0 %)

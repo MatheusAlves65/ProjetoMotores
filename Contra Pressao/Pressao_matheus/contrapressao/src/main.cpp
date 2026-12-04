@@ -546,8 +546,7 @@ void passoExterno(float dt) {
     contPressaoRuim = 0;
     float p = tensaoParaBar(v, temperatura);
     pressaoBruta = p;
-    if (!pressaoOk) pressao = p;                         // primeira leitura boa
-    pressao += (dt / (TAU_FILTRO_P + dt)) * (p - pressao);
+    pressao = mediaMovelPressao(p, !pressaoOk);          // reinicia na primeira leitura boa
     pressaoOk = true;
   } else if (++contPressaoRuim >= 5) {                   // 100 ms seguidos
     if (pressaoOk) Serial.printf("# FALHA sensor de pressao: %.2f V\n", v);

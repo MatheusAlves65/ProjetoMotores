@@ -1,0 +1,38 @@
+# Bateria: 12.75 V -> ok
+# Zero do sensor de pressao: 0.9930 V
+# Autocalibracao DESLIGADA (AUTOCALIBRAR_NA_PARTIDA = 0): usando valores padrao
+#   k_IS fechar 1037, abrir 992 mV/A | Ke fechar 0.0332, abrir 0.0410 V/(%/s)
+#   Indo ao batente aberto para referenciar a posicao. Use 'h' para calibrar.
+# MANUAL: valvula em 0.0 %
+# ---------------- estado
+# modo M | setpoint 0.000 bar | pressao 0.011 bar (ok) | temp 25.0 C
+# sensor: 0.998 V na saida = 598 mV no GPIO32 | faixa valida 0.60..5.15 V (0 bar = 0.993 V)
+# valvula: ref 0.0 % | pos 0.0 % | calibrada | falha: ok
+# PID: kp 250.000  ki 600.000  kd 0.000 | zero do sensor 0.9930 V
+# bateria: 12.75 V (ok, minimo 11.8 V) | limite de fechamento 90 %
+# comandos: m <pos> | a <bar> | s | kp/ki/kd <v> | salvar | t <ms> | h | z | b <V> | diag |
+#           ensaio [passo%] [tempo_s] [max%] | degrau <de%> <para%> [tempo_s] |
+#           pwm <0..255> <ms> | rampa <1|-1> [PWM/s] [max] | ?
+T,tempo_ms,pressao_bar,pos_%,pwm
+T,9812,-0.004,0.0,-200
+# Batente aberto: estimativa estava em -0.9 % (erro -0.9 %)
+T,9912,0.001,0.0,0
+T,10012,0.005,0.0,0
+T,10112,-0.011,0.0,0
+T,10212,-0.001,0.0,0
+T,10312,0.010,0.0,0
+T,10412,0.010,0.0,0
+T,10512,-0.001,0.0,0
+T,10612,-0.017,0.0,0
+T,10712,-0.001,0.0,0
+T,10812,0.000,0.0,0
+T,10912,-0.001,0.0,0
+T,11012,0.001,0.0,0
+T,11112,0.002,0.0,0
+T,11212,-0.000,0.0,0
+T,11312,-0.003,0.0,0
+T,11412,0.002,0.0,0
+T,11512,0.001,0.0,0
+T,11612,0.007,0.0,0
+T,11712,0.004,0.0,0
+T,11812,-0.006,0.0,0
