@@ -161,7 +161,7 @@ for mdl = 1:2
     ax1 = subplot(2, 1, 1); hold on; grid on
     rr = R(1).(sprintf('res%d', mdl));
     stairs(rr.t, rr.r, 'k', 'LineWidth', 1.8, 'DisplayName', 'setpoint');
-    for k = 1:numel(R)
+    for k = 1:numel(R) - n_ref                     % sem as referências (bancada, firmware)
         rk = R(k).(sprintf('res%d', mdl));
         plot(rk.t, rk.y, estilo(R(k)), 'Color', cores(k, :), 'LineWidth', 1.2, 'DisplayName', R(k).nome);
     end
@@ -170,7 +170,7 @@ for mdl = 1:2
     title(sprintf('Planta %s — degraus de setpoint e perturbação de -10 mbar em t = 16 s', nomes{mdl}));
     legend('Location', 'eastoutside');
     ax2 = subplot(2, 1, 2); hold on; grid on
-    for k = 1:numel(R)
+    for k = 1:numel(R) - n_ref
         rk = R(k).(sprintf('res%d', mdl));
         stairs(rk.t, rk.u, estilo(R(k)), 'Color', cores(k, :), 'LineWidth', 1.0);
     end

@@ -17,13 +17,29 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
   ao `include/pid.h` (Ts = 20 ms, saída de 0 a 90 %, anti-windup, derivada na medição), a
   malha de posição igual à do firmware (500 Hz, parte com erro de 5 %, para com 0,7 %,
   117 %/s) e o `tf1` ou o `nlarx1`.
-- `sintonia_pid.m`: aplica Z-N (curva de reação e malha fechada) e IMC PI/PID com
-  λ = 1, 2 e 3 × L_ef sobre o `tf1`. Simula no `tf1` e no `nlarx1`, com ganho ±25 % e com
-  ruído, e escolhe a de menor ITAE com sobressinal ≤ 15 mbar, GM ≥ 6 dB, PM ≥ 45° e
-  ≤ 1,5 partida da válvula por segundo.
+- `sintonia_pid.m`: Ziegler-Nichols (P, PI, PID) pela tangente no ponto de inflexão da curva
+  de degrau **medida** (`tangente_inflexao.m`) e IMC pela tabela do modelo de 2ª ordem do `tf1`
+  (sem o zero no semiplano direito), com λ = 0,4; 0,6; 0,8 e 1,0 s. Simula no `tf1` e no
+  `nlarx1`, com ganho ±25 % e com ruído, e escolhe a de menor ITAE com sobressinal ≤ 15 mbar,
+  GM ≥ 6 dB, PM ≥ 45° e ≤ 1,5 partida da válvula por segundo. As referências (bancada,
+  firmware, PID Tuner) aparecem nas figuras, mas não concorrem.
+- `curva_reacao_zn.m`: figuras da curva de reação (`curva_reacao_medida.png`, `curva_reacao_tf1.png`).
 - `avalia_pid.m`: `[J, res] = avalia_pid([Kp Ki Kd], P, opc)` devolve o custo
   (ITAE + w_tv·TV + w_part·partidas/s) e as métricas. É a função-objetivo para o PSO/GA.
 - `plota_log.m`: lê um log do monitor serial e plota pressão/setpoint, posição e PWM.
+
+Outros arquivos desta pasta:
+
+- `Sintonia do PID de contrapressão.docx`: relatório da sintonia (versão de 02/12, com a
+  escolha IMC PID λ = 3β, anterior aos testes de bancada com ganhos menores).
+- `log_set006bar.txt`, `log_set008bar.txt`, `log_set01bar.txt`, `log_set01barkd0.txt`,
+  `log_set012bar.txt`, `device-monitor-261201-143023.log`: logs de bancada em AUTO por setpoint
+  (abrir com `plota_log`). `pid_imc_0_08bar.png`: gráfico do ensaio a 0,08 bar.
+- `60.sid`: sessão do System Identification com os degraus 0 → 60 %.
+- `degraus_mq_normalizado_dr60.mat`: degrau médio normalizado (cópia do que está em
+  `../test/logs_degraus_60`).
+
+Os slides estão em `../../slides` (`roteiro_slides.md` e figuras).
 
 Para separar os degraus de um log: `python ../test/separa_degraus.py <log>`, depois
 `python ../test/degraus_mq.py ../test/logs_degraus_60`.
