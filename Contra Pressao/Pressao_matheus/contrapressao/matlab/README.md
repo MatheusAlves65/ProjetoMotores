@@ -34,6 +34,8 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
 - `identifica_fopdt.m`: modelo K e^(−θs)/(τs + 1) para o preditor de Smith, a partir de
   degraus de posição em MANUAL (`m <pos>`). Descarta os degraus que invertem o sentido
   (folga da válvula) ou ficam no ruído; devolve a tabela por degrau e o modelo médio.
+- `prepara_ident.m`: monta um `iddata` (um experimento por janela de tempo) de um log, para
+  identificar no `ident` (Process Models, 1 polo + atraso) ou com `procest(dados, 'P1D')`.
 
 ```matlab
 B   = metricas_degrau('logs_base');                 % pasta com os logs do controlador de base
