@@ -5,7 +5,9 @@ function L = plota_log(arquivo, varargin)
 %   plota_log('device-monitor-261201-142103.log')
 %   plota_log(arq, 'janela', [200 230])   só esse trecho (s)
 %   plota_log(arq, 'salvar', true)        grava <log>.png ao lado do log
+%   plota_log(arq, 'grafico', false)      só lê (sem figura nem resumo no console)
 %   L = plota_log(...)                    devolve uma tabela com os dados
+%                                         (L.Properties.UserData = eventos "#")
 %
 %   Lê as linhas de telemetria "T," nos dois formatos do firmware:
 %     T,tempo_ms,pressao_bar,pos_%,pwm                                  (atual)
@@ -27,6 +29,7 @@ end
 o = inputParser;
 addParameter(o, 'janela', []);
 addParameter(o, 'salvar', false);
+addParameter(o, 'grafico', true);
 parse(o, varargin{:});
 o = o.Results;
 
@@ -102,6 +105,8 @@ end
 L = table(ts, p, sp, pos, pwm, em_auto, 'VariableNames', ...
           {'t_s', 'pressao_bar', 'setpoint_bar', 'pos_pct', 'pwm', 'auto'});
 if any(~isnan(ref)), L.ref_pct = ref; end
+L.Properties.UserData = ev;                               % eventos: k (amostra), tipo, valor, texto
+if ~o.grafico, return, end
 
 %% ------------------------------------------------------------ janela
 if ~isempty(o.janela)

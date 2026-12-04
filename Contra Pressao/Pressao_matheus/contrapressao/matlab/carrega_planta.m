@@ -71,7 +71,9 @@ P.banda_partir = 5.0;   % %, BANDA_PARTIR: só move se o erro de posição passa
 P.banda_parar  = 0.7;   % %, BANDA_PARAR: para quando o erro cai abaixo disso
 P.Ts_int       = 0.002; % s, TS_INTERNO_US (malha de posição a 500 Hz)
 
-% ---- ruído da pressão filtrada (desvio-padrão nos logs dos degraus, em regime)
+% ---- ruído da pressão medida (desvio-padrão nos logs dos degraus, em regime)
+% Medido com a média móvel de 10 amostras (N_MEDIA_MOVEL_P = 10). Desde 04/12 o
+% firmware usa N = 1: refazer ruido_std com um log em MANUAL, válvula parada.
 P.ruido_std = 0.0070; % bar
-P.tau_f     = 0.10;   % s, só para dar ao ruído simulado uma cor parecida com a do filtro
+P.tau_f     = 0.01;   % s, cor do ruído: só a média do bloco de 20 ms (era 0,10 com a média móvel)
 end
