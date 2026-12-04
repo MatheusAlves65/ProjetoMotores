@@ -102,9 +102,10 @@ const float V_SENSOR_MIN   = 0.60f;    // abaixo: sensor desligado/defeito
 const float V_SENSOR_MAX   = 5.15f;    // acima: fora da faixa do ADC
 const float ZERO_TOL_V     = 0.08f;    // zero automático só se estiver a ±0,2 bar do zero da calibração
 // Média móvel da pressão: média das últimas N leituras da malha externa (20 ms cada).
-// N = 10 -> janela de 200 ms, atraso médio de ~90 ms (≈ o filtro de 0,1 s antigo).
-// 1 = sem filtro (máximo 50).
-const uint8_t N_MEDIA_MOVEL_P = 10;
+// N = 10 -> janela de 200 ms, atraso médio de ~90 ms, metade do tempo morto medido
+// nos degraus de 04/12 (θ ≈ 0,18 s em 40-50 %). 1 = sem filtro (máximo 50): o PID
+// usa só a média do bloco de 20 ms das amostras de 500 Hz (atraso ~10 ms).
+const uint8_t N_MEDIA_MOVEL_P = 1;
 // Compensação térmica do zero (bar por °C). 0 até medir no teste de aquecimento.
 const float COEF_ZERO_BAR_POR_C = 0.0f;
 const float TEMP_FIXA      = 25.0f;    // °C, enquanto o sensor de temperatura não estiver ligado
