@@ -9,6 +9,8 @@ Uso:
   python test/separa_degraus.py logs/device-monitor-261202-112405.log
   python test/separa_degraus.py log1.log log2.log --saida test/logs_degraus_60
   python test/separa_degraus.py log.log --inicio 9      -> numera a partir de log09_dr.log
+  python test/separa_degraus.py log.log --desde-posicao  -> cada arquivo começa quando a
+        válvula chega perto da posição inicial do degrau (descarta o trajeto até lá)
 
 Depois:
   python test/degraus_mq.py test/logs_degraus_60
@@ -22,6 +24,26 @@ import sys
 RE_INICIO = re.compile(r"^# DEGRAU: indo para")
 RE_FIM = re.compile(r"^# DEGRAU terminado")
 RE_AGORA = re.compile(r"^# DEGRAU: ([-\d.]+) -> ([-\d.]+) % agora")
+
+
+RE_INDO = re.compile(r"^# DEGRAU: indo para ([-\d.]+) %")
+
+
+def cortar_ate_posicao(bloco, tol):
+    """Tira as linhas T do começo do bloco até a posição ficar a ±tol % da posição
+    inicial do degrau (a válvula já chegou e está estabilizando)."""
+    alvo = float(RE_INDO.match(bloco[0]).group(1))
+    for i, x in enumerate(bloco[1:], start=1):
+        if x.startswith("T,"):
+            c = x.split(",")
+            try:
+                if abs(float(c[3]) - alvo) <= tol:
+                    return [bloco[0]] + bloco[i:]
+            except (IndexError, ValueError):
+                pass
+        elif RE_AGORA.match(x):                     # não chegou antes do degrau: mantém tudo
+            break
+    return bloco
 
 
 def separar(caminho):
@@ -54,6 +76,10 @@ def main():
     ap.add_argument("logs", nargs="+", help="log(s) do monitor serial")
     ap.add_argument("--saida", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "logs_degraus_60"),
                     help="pasta de saída (padrão: test/logs_degraus_60)")
+    ap.add_argument("--desde-posicao", action="store_true",
+                    help="começa cada arquivo quando a válvula chega à posição inicial do degrau")
+    ap.add_argument("--tol", type=float, default=1.5,
+                    help="tolerância em %% para --desde-posicao (padrão 1.5)")
     ap.add_argument("--inicio", type=int, default=None,
                     help="número do primeiro arquivo (padrão: continua depois dos que já existem)")
     args = ap.parse_args()
@@ -70,6 +96,8 @@ def main():
         blocos = separar(caminho)
         print(f"{os.path.basename(caminho)}: {len(blocos)} degrau(s) completo(s)")
         for b in blocos:
+            if args.desde_posicao:
+                b = cortar_ate_posicao(b, args.tol)
             destino = os.path.join(args.saida, f"log{n:02d}_dr.log")
             with open(destino, "w", encoding="utf-8", newline="\n") as f:
                 f.write("\n".join(b) + "\n")

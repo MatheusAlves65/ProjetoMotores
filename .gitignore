@@ -1,1 +1,3 @@
-Contra Pressao/Pressao_matheus/contrapressao/.claude/worktrees/pid-escape-valve-tuning-d31ee1
+.claude/worktrees/
+__pycache__/
+*.pyc
