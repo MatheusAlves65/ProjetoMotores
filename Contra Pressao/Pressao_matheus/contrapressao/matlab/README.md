@@ -47,9 +47,12 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
     J usa 20 sementes de ruído (1:20) e Ts com faixa fixa de 5 mbar e última saída
     (`S.custo.ts_modo = 'antigo'` volta à faixa de 3σ, que premiava a oscilação).
     A validação usa as sementes 101:120 (`S.custo.sementes_val`).
-  - `pso_pid.m`: PSO (adaptado do PSO.m de W. Mansour, com inércia 0,9 -> 0,4, c1 = c2 = 1,49,
-    velocidade limitada e semente como argumento): `[sol, J, hist] = pso_pid(fobj, lb, ub, opc)`.
-    `roda_pso.m` roda uma execução na planta A ou B com `custo_pid` e compara com C1 e C2.
+  - `pso_pid.m`, `de_pid.m`, `abc_pid.m`: os três algoritmos com a mesma interface,
+    `[sol, J, hist] = alg_pid(fobj, lb, ub, opc)`, e o mesmo orçamento (510 avaliações).
+    PSO adaptado do PSO.m (W. Mansour); DE e ABC baseados no de.m e no abc.m da
+    disciplina (DE/rand/1/bin, F 0,5, CR 0,9; ABC de Karaboga, 10 fontes, limit 20).
+    `roda_otimizador.m` roda uma execução (ALG = 'PSO', 'DE' ou 'ABC'; planta A ou B),
+    compara com C1 e C2 e valida o resultado em sementes de ruído não vistas.
   - `pid_modelo1_cenario.m` e `pid_modelo2_cenario.m`: scripts curtos para os slides. Cada um
     parte do modelo identificado, calcula os ganhos pela tabela do IMC (C1: 2ª ordem, λ 0,8;
     C2: PI sobre o FOPDT, λ 0,4), simula o cenário de degraus, imprime Mp, |e_ss|, Tr e Ts por

@@ -11,8 +11,8 @@ function [sol, J, hist] = pso_pid(fobj, lb, ub, opc)
 %          mostrar (true)
 %   sol    melhores ganhos [kp ki kd]
 %   J      custo de sol
-%   hist   .J (melhor J após cada iteração), .n_aval (avaliações de fobj),
-%          .pos (melhor posição após cada iteração)
+%   hist   .J (melhor J após cada iteração), .aval (avaliações até ali),
+%          .pos (melhor posição após cada iteração), .n_aval (total)
 %
 %   Adaptado do PSO.m (W. Mansour), mantendo as correções:
 %    - inércia decresce linearmente de wo a wf: slope = (wf - wo)/iter
@@ -52,7 +52,8 @@ n_aval = n;
 p = x;  Jp = Jx;                  % melhor posição de cada partícula
 [J, g] = min(Jp);  gbest = p(:, g);   % melhor do enxame
 
-hist = struct('J', zeros(d.iter, 1), 'pos', zeros(d.iter, dim), 'n_aval', 0);
+hist = struct('J', zeros(d.iter, 1), 'aval', zeros(d.iter, 1), ...
+              'pos', zeros(d.iter, dim), 'n_aval', 0);
 if d.mostrar
     fprintf('iter %3d | J = %.4f | kp %7.2f  ki %7.2f  kd %6.3f\n', 0, J, gbest);
 end
@@ -78,7 +79,7 @@ for it = 1:d.iter
         J = Jmin;  gbest = p(:, g);
     end
 
-    hist.J(it) = J;
+    hist.J(it) = J;  hist.aval(it) = n_aval;
     hist.pos(it, :) = gbest';
     w = w + slope;                 % inércia de wo até wf
 
