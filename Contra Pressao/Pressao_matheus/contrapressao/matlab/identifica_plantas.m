@@ -1,9 +1,16 @@
-function R = identifica_plantas(desenhar)
+function R = identifica_plantas(desenhar, pasta_dados)
 %IDENTIFICA_PLANTAS  Identifica a planta pelos dois métodos, projeta os dois controladores
 % convencionais e deixa pronta a função de custo para a otimização bioinspirada.
 %
 %   identifica_plantas            roda tudo, desenha e salva plantas_identificadas.mat
 %   R = identifica_plantas(false) sem figuras
+%   identifica_plantas(true, 'C:\...\pasta')  pasta onde estão os dois .mat de dados
+%
+% Os dados (degraus_0_60_ident.mat e degraus_35_60_ident.mat) são procurados, nesta
+% ordem: na pasta dada, em ../test/logs_degraus_60 e ../test/logs_degraus_35_60 (layout
+% do repositório), na pasta deste script, na pasta atual e no path do MATLAB.
+% Precisam estar junto (ou no path): plantas_contrapressao.m, sim_contrapressao.m,
+% metricas_resposta.m e custo_pid.m.
 %
 % MÉTODO 1: System Identification, 2 polos e 1 zero (tfest), sobre os 8 degraus
 %   0 -> 60 % de 02/12 (test/logs_degraus_60). Entrada: posição estimada.
@@ -25,10 +32,17 @@ function R = identifica_plantas(desenhar)
 % (fminsearch) com o mesmo modelo.
 
 if nargin < 1, desenhar = true; end
+if nargin < 2, pasta_dados = ''; end
 aqui = fileparts(mfilename('fullpath'));
 raiz = fileparts(aqui);
-D1 = load(fullfile(raiz, 'test', 'logs_degraus_60',    'degraus_0_60_ident.mat'));
-D2 = load(fullfile(raiz, 'test', 'logs_degraus_35_60', 'degraus_35_60_ident.mat'));
+for f = {'plantas_contrapressao', 'sim_contrapressao', 'metricas_resposta', 'custo_pid'}
+    if ~exist(f{1}, 'file')
+        error('identifica_plantas:faltaArquivo', ...
+              '%s.m não encontrado: copie-o para %s ou adicione a pasta matlab do repositório ao path.', f{1}, aqui);
+    end
+end
+D1 = load(acha_dados('degraus_0_60_ident.mat',  pasta_dados, aqui, fullfile(raiz, 'test', 'logs_degraus_60')));
+D2 = load(acha_dados('degraus_35_60_ident.mat', pasta_dados, aqui, fullfile(raiz, 'test', 'logs_degraus_35_60')));
 Ts = double(D1.Ts);
 temSI = exist('tfest', 'file') == 2 && exist('procest', 'file') == 2;
 fprintf('Identificação com %s\n', ternario(temSI, 'System Identification Toolbox (tfest/procest)', ...
@@ -194,6 +208,21 @@ q0 = [-0.1010 0.7064 78.09 408.5];                     % partida: o tf1 antigo
 custo = @(q) sum(sum((Y - sim_cols(@(u) sim_tf2(q(1:2), [1 q(3) q(4)], u, Ts), U)).^2));
 q = fminsearch(custo, q0, optimset('Display', 'off', 'MaxFunEvals', 4000, 'MaxIter', 4000));
 num = q(1:2);  den = [1 q(3) q(4)];
+end
+
+function arq = acha_dados(nome, pasta_dados, aqui, pasta_repo)
+% procura o .mat de dados em vários lugares e dá um erro claro se não achar
+cand = {};
+if ~isempty(pasta_dados), cand{end+1} = fullfile(pasta_dados, nome); end
+cand = [cand, {fullfile(pasta_repo, nome), fullfile(aqui, nome), fullfile(pwd, nome)}];
+for i = 1:numel(cand)
+    if exist(cand{i}, 'file') == 2, arq = cand{i}; return; end
+end
+w = which(nome);
+if ~isempty(w), arq = w; return; end
+error('identifica_plantas:faltaDados', ['%s não encontrado. Procurei em:\n  %s\n' ...
+      'Copie-o da pasta test/ do repositório para a pasta deste script, ou chame\n' ...
+      '  identifica_plantas(true, ''pasta onde está o arquivo'')'], nome, strjoin(cand, '\n  '));
 end
 
 function r = ternario(c, a, b)
