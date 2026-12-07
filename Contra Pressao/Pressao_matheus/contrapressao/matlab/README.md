@@ -42,6 +42,10 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
   - `custo_pid.m`: J da proposta (Mp, e_ss, Tr, Ts normalizados pelo C1), média em
     sementes de ruído fixas; partidas/s da válvula saem em `info` para analisar o esforço.
     É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
+  - `pid_modelo1_cenario.m` e `pid_modelo2_cenario.m`: scripts curtos para os slides. Cada um
+    parte do modelo identificado, calcula os ganhos pela tabela do IMC (C1: 2ª ordem, λ 0,8;
+    C2: PI sobre o FOPDT, λ 0,4), simula o cenário de degraus, imprime Mp, |e_ss|, Tr e Ts por
+    degrau (média de 5 sementes) e J, e salva a figura `pid_modeloN_cenario.png`.
   - `compara_custo_C1_C2.m`: J dos dois controladores convencionais nas duas plantas.
   - `identifica_plantas.m`: **ponto de partida da otimização.** Identifica a planta pelos
     dois métodos (tfest 2p1z sobre os degraus 0->60; procest P1D sobre os 12 degraus
