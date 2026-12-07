@@ -34,6 +34,14 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
 - `identifica_fopdt.m`: modelo K e^(−θs)/(τs + 1) para o preditor de Smith, a partir de
   degraus de posição em MANUAL (`m <pos>`). Descarta os degraus que invertem o sentido
   (folga da válvula) ou ficam no ruído; devolve a tabela por degrau e o modelo médio.
+- Simulador e função de custo para a otimização (PSO, DE, ABC):
+  - `plantas_contrapressao.m`: plantas A (tf1) e B (FOPDT 35->60 %), válvula (banda 5 %,
+    117 %/s, folga 8 %), ruído do sensor, cenário de degraus e pesos de J.
+  - `sim_contrapressao.m`: PID do firmware + malha de posição + planta + ruído.
+  - `metricas_resposta.m`: Mp, e_ss, Tr, Ts por degrau (mesmas definições do `metricas_degrau.m`).
+  - `custo_pid.m`: J da proposta, média em sementes de ruído fixas, penalidade acima de
+    1,5 partida/s. É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
+  - `compara_custo_C1_C2.m`: J dos dois controladores convencionais nas duas plantas.
 - `prepara_ident.m`: monta um `iddata` (um experimento por janela de tempo) de um log, para
   identificar no `ident` (Process Models, 1 polo + atraso) ou com `procest(dados, 'P1D')`.
 
