@@ -39,8 +39,9 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
     117 %/s, folga 8 %), ruído do sensor, cenário de degraus e pesos de J.
   - `sim_contrapressao.m`: PID do firmware + malha de posição + planta + ruído.
   - `metricas_resposta.m`: Mp, e_ss, Tr, Ts por degrau (mesmas definições do `metricas_degrau.m`).
-  - `custo_pid.m`: J da proposta, média em sementes de ruído fixas, penalidade acima de
-    1,5 partida/s. É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
+  - `custo_pid.m`: J da proposta (Mp, e_ss, Tr, Ts normalizados pelo C1), média em
+    sementes de ruído fixas; partidas/s da válvula saem em `info` para analisar o esforço.
+    É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
   - `compara_custo_C1_C2.m`: J dos dois controladores convencionais nas duas plantas.
   - `identifica_plantas.m`: **ponto de partida da otimização.** Identifica a planta pelos
     dois métodos (tfest 2p1z sobre os degraus 0->60; procest P1D sobre os 12 degraus
