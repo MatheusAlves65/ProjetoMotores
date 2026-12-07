@@ -42,6 +42,9 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
   - `custo_pid.m`: J da proposta (Mp, e_ss, Tr, Ts normalizados pelo C1), média em
     sementes de ruído fixas; partidas/s da válvula saem em `info` para analisar o esforço.
     É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
+  - `pso_pid.m`: PSO (adaptado do PSO.m de W. Mansour, com inércia 0,9 -> 0,4, c1 = c2 = 1,49,
+    velocidade limitada e semente como argumento): `[sol, J, hist] = pso_pid(fobj, lb, ub, opc)`.
+    `roda_pso.m` roda uma execução na planta A ou B com `custo_pid` e compara com C1 e C2.
   - `pid_modelo1_cenario.m` e `pid_modelo2_cenario.m`: scripts curtos para os slides. Cada um
     parte do modelo identificado, calcula os ganhos pela tabela do IMC (C1: 2ª ordem, λ 0,8;
     C2: PI sobre o FOPDT, λ 0,4), simula o cenário de degraus, imprime Mp, |e_ss|, Tr e Ts por
