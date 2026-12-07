@@ -64,8 +64,8 @@ fit1 = fit_pct(D1, k1, @(u) sim_tf2(num1, den1, u, Ts));
 K1 = num1(2) / den1(3);
 fprintf('\nMÉTODO 1 (System Identification, 2 polos e 1 zero, entrada = posição, %d degraus 0->60 %%)\n', size(D1.y, 2));
 fprintf('  G1(s) = (%.5f s + %.5f) / (s² + %.3f s + %.3f)   [bar/%%]\n', num1(1), num1(2), den1(2), den1(3));
-fprintf('  K = %.5f bar/%% | polos %s | zero %.2f | fit %.1f %%\n', K1, mat2str(roots(den1).', 4), ...
-        -num1(2) / num1(1), fit1);
+fprintf('  K = %.5f bar/%% | polos %s | zero %.2f\n', K1, mat2str(roots(den1).', 4), -num1(2) / num1(1));
+fprintf('  fit %.1f %% na curva média | %.1f %% nos ensaios individuais\n', fit1);
 
 %% ============================================================ método 2
 k2 = D2.t >= -1;
@@ -83,10 +83,12 @@ end
 fit2c = fit_pct(D2, k2, @(u) sim_fopdt(p2c, u, Ts), 'u_cmd');
 fit2p = fit_pct(D2, k2, @(u) sim_fopdt(p2p, u, Ts), 'u_pos');
 fprintf('\nMÉTODO 2 (1ª ordem com atraso, %d degraus 35->60 %%)\n', size(D2.y, 2));
-fprintf('  entrada = comando : G2(s) = %.5f e^(-%.3f s) / (%.3f s + 1)   fit %.1f %%  (tabela do IMC)\n', ...
-        p2c(1), p2c(3), p2c(2), fit2c);
-fprintf('  entrada = posição : G2(s) = %.5f e^(-%.3f s) / (%.3f s + 1)   fit %.1f %%  (planta B do simulador)\n', ...
-        p2p(1), p2p(3), p2p(2), fit2p);
+fprintf('  entrada = comando : G2(s) = %.5f e^(-%.3f s) / (%.3f s + 1)   (tabela do IMC)\n', ...
+        p2c(1), p2c(3), p2c(2));
+fprintf('                      fit %.1f %% na curva média | %.1f %% nos ensaios individuais\n', fit2c);
+fprintf('  entrada = posição : G2(s) = %.5f e^(-%.3f s) / (%.3f s + 1)   (planta B do simulador)\n', ...
+        p2p(1), p2p(3), p2p(2));
+fprintf('                      fit %.1f %% na curva média | %.1f %% nos ensaios individuais\n', fit2p);
 
 %% ============================================================ controladores convencionais
 % C1: IMC, tabela de 2ª ordem K/[(τs+1)(σs+1)] sem o zero no semiplano direito
@@ -136,7 +138,7 @@ if desenhar
     t = D1.t(k1);
     plot(t, 1000 * D1.y(k1, :), 'Color', [0.75 0.75 0.75]);
     plot(t, 1000 * mean(sim_cols(@(u) sim_tf2(num1, den1, u, Ts), D1.u_pos(k1, :)), 2), 'b', 'LineWidth', 2);
-    title(sprintf('Método 1: tf 2 polos 1 zero (fit %.1f %%)', fit1)); xlabel('t (s)'); ylabel('\Deltap (mbar)');
+    title(sprintf('Método 1: tf 2 polos 1 zero (fit %.1f %%)', fit1(1))); xlabel('t (s)'); ylabel('\Deltap (mbar)');
     subplot(1, 2, 2); hold on; grid on
     t = D2.t(k2);
     plot(t, 1000 * D2.y(k2, :), 'Color', [0.75 0.75 0.75]);
@@ -144,7 +146,7 @@ if desenhar
     plot(t, 1000 * mean(sim_cols(@(u) sim_fopdt(p2p, u, Ts), D2.u_pos(k2, :)), 2), 'm--', 'LineWidth', 2);
     legend({'ensaios', '', '', '', '', '', '', '', '', '', '', '', 'FOPDT (comando)', 'FOPDT (posição)'}, ...
            'Location', 'southeast');
-    title(sprintf('Método 2: FOPDT (fit %.1f %% / %.1f %%)', fit2c, fit2p)); xlabel('t (s)');
+    title(sprintf('Método 2: FOPDT (fit %.1f %% / %.1f %%)', fit2c(1), fit2p(1))); xlabel('t (s)');
 end
 end
 
@@ -185,11 +187,15 @@ for j = 1:size(U, 2), Y(:, j) = f(U(:, j)); end
 end
 
 function f = fit_pct(D, k, sim, campo)
-% fit NRMSE (como o compare do MATLAB), todos os degraus juntos
+% fit NRMSE (como o compare do MATLAB): f = [na curva média, nos ensaios individuais]
+%  - média dos degraus: é o que o ident mostra quando a identificação é feita na curva
+%    média (o ruído cai com √n), comparável aos slides
+%  - ensaios individuais: todos os degraus juntos, com o ruído de cada um
 if nargin < 4, campo = 'u_pos'; end
 Y = D.y(k, :);  U = D.(campo)(k, :);
 Yh = sim_cols(sim, U);
-f = 100 * (1 - norm(Y(:) - Yh(:)) / norm(Y(:) - mean(Y(:))));
+nr = @(a, b) 100 * (1 - norm(a(:) - b(:)) / norm(a(:) - mean(a(:))));
+f = [nr(mean(Y, 2), mean(Yh, 2)), nr(Y, Yh)];
 end
 
 function p = ajusta_fopdt(D, campo, k, Ts)
