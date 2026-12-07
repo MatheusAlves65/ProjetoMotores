@@ -26,6 +26,9 @@ if nargin < 4 || isempty(S), S = plantas_contrapressao(); end
 c = S.custo;
 calc_ref = nargin < 3 || isempty(ref);
 
+opc_m = struct();                                         % definição do Ts
+if isfield(c, 'ts_modo'),    opc_m.ts_modo = c.ts_modo;       end
+if isfield(c, 'faixa_mbar'), opc_m.faixa_mbar = c.faixa_mbar; end
 nsem = numel(c.sementes);
 R = zeros(nsem, 5);                                       % Mp ess Tr Ts partidas
 falhou = false;
@@ -34,7 +37,7 @@ for i = 1:nsem
     if any(~isfinite(r.p)) || all(r.u >= S.valv.u_max) || all(r.u <= 0)
         falhou = true; break
     end
-    [m, part] = metricas_resposta(r, c.sinal);
+    [m, part] = metricas_resposta(r, c.sinal, opc_m);
     dur = [m.dur_s];
     Tr = [m.Tr_s];  Tr(isnan(Tr)) = dur(isnan(Tr));
     Tset = [m.Ts_s]; Tset(isnan(Tset)) = dur(isnan(Tset));

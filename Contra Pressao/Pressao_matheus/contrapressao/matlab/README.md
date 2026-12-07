@@ -42,6 +42,11 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
   - `custo_pid.m`: J da proposta (Mp, e_ss, Tr, Ts normalizados pelo C1), média em
     sementes de ruído fixas; partidas/s da válvula saem em `info` para analisar o esforço.
     É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
+  - `config_otimizacao.m`: plantas A e B, C1 e C2 dos slides e as referências de J
+    (`[S, C1, C2, refA, refB] = config_otimizacao()`), fixos, para todos os algoritmos.
+    J usa 20 sementes de ruído (1:20) e Ts com faixa fixa de 5 mbar e última saída
+    (`S.custo.ts_modo = 'antigo'` volta à faixa de 3σ, que premiava a oscilação).
+    A validação usa as sementes 101:120 (`S.custo.sementes_val`).
   - `pso_pid.m`: PSO (adaptado do PSO.m de W. Mansour, com inércia 0,9 -> 0,4, c1 = c2 = 1,49,
     velocidade limitada e semente como argumento): `[sol, J, hist] = pso_pid(fobj, lb, ub, opc)`.
     `roda_pso.m` roda uma execução na planta A ou B com `custo_pid` e compara com C1 e C2.

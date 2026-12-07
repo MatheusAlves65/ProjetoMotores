@@ -14,7 +14,7 @@ function S = plantas_contrapressao()
 %   Planta B: 1ª ordem com atraso dos 12 degraus 35 -> 60 % de 04/12, reajustada com a
 %             POSIÇÃO ESTIMADA como entrada (o modelo com o comando como entrada,
 %             0,00332 e^(-0,157 s)/(0,135 s + 1), já inclui o percurso da válvula, que
-%             aqui é simulado à parte):  G(s) = 0,0034 e^(-0,04 s) / (0,0998 s + 1)
+%             aqui é simulado à parte):  G(s) = 0,00342 e^(-0,040 s) / (0,120 s + 1)
 %             p = p_off + G·(pos - 35)
 %
 %   Ruído: branco a 50 Hz, desvio 22 mbar, passando pela média móvel de 10 amostras
@@ -26,9 +26,9 @@ S.Ts = 0.020;          % s, malha externa (PID)
 S.Ti = 0.002;          % s, malha interna (válvula)
 
 S.A = struct('nome', 'A: tf1 (System Identification, 0->60 %)', 'tipo', 'tf2', ...
-             'num', [-0.1010 0.7064], 'den', [1 78.09 408.5], 'p_off', 0.0129, 'u_off', 0);
+             'num', [-0.1010 0.7064], 'den', [1 78.09 408.5], 'p_off', 0.0209, 'u_off', 0);
 S.B = struct('nome', 'B: FOPDT (degraus 35->60 %)', 'tipo', 'fopdt', ...
-             'K', 0.0034, 'tau', 0.0998, 'theta', 0.04, 'p_off', 0.020, 'u_off', 35);
+             'K', 0.00342, 'tau', 0.120, 'theta', 0.040, 'p_off', 0.0208, 'u_off', 34.7);
 
 S.valv = struct('v', 117, ...          % %/s com PWM_MAX
                 'partir', 5.0, ...      % BANDA_PARTIR
@@ -48,7 +48,10 @@ S.cen = struct('sp0', 0.06, 'aquece', 5, 'fim', 40, ...
 % função de custo
 S.custo = struct('w', [0.35 0.15 0.15 0.35], ...
                  'piso', [1 1 0.05 0.05], ...           % Mp %, e_ss mbar, Tr s, Ts s
-                 'sementes', 1:5, ...                   % J = média nessas sementes de ruído
-                 ...                                    % (uma semente só: J varia ~±25 %)
-                 'sinal', 'p');                         % 'p' pressão real | 'y' medida
+                 'sementes', 1:20, ...                  % J = média nessas sementes de ruído
+                 ...                                    % (com 5, o otimizador aprende o ruído)
+                 'sinal', 'p', ...                      % 'p' pressão real | 'y' medida
+                 'ts_modo', 'novo', ...                 % 'novo': faixa fixa, última saída
+                 'faixa_mbar', 5, ...                   % | 'antigo': faixa 3σ (premia oscilar)
+                 'sementes_val', 101:120);              % validação: ruídos que o otimizador não vê
 end
