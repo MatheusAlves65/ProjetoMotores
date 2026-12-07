@@ -51,6 +51,9 @@ fprintf('\nValidação (sementes %d a %d): J C2 = %.3f | J %s = %.3f (otimizaç�
 
 % ---- figuras
 figure('Color', 'w');
+if ~isfield(hist, 'aval')               % pso_pid antigo: 10 avaliações por iteração
+    hist.aval = (hist.n_aval - 10 * numel(hist.J)) + 10 * (1:numel(hist.J))';
+end
 stairs(hist.aval, hist.J, 'LineWidth', 1.5); grid on
 yline(1, '--k', 'C1');
 xlabel('avaliações de J'); ylabel('melhor J');
