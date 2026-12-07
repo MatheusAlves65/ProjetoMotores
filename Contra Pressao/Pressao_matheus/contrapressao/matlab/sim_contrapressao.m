@@ -62,9 +62,19 @@ if temRng, rng(estado); end
 
 y = zeros(N, 1);  p_v = y;  u_v = y;  pos_v = y;  borb_v = y;  part = false(N, 1);
 p = C.sp0;  g = V.folga / 2;  af = Ts / (S.tf_deriv + Ts);
+% constantes fora do laço (ler campos de struct a cada 2 ms custa caro no MATLAB)
+tf2 = strcmp(P.tipo, 'tf2');
+u_max = V.u_max;  parar = V.parar;  partir = V.partir;  pwm_min = V.pwm_min;
+kp_pos = V.kp_pos;  pwm_max = V.pwm_max;  vmax = V.v;
+u_off = P.u_off;  p_off = P.p_off;  n_media = S.ruido.n_media;
+if tf2                       % x = Ad·x + Bd·du e p = p_off + Cc·x, escritos em escalares
+    a11 = Ad(1, 1);  a12 = Ad(1, 2);  a21 = Ad(2, 1);  a22 = Ad(2, 2);
+    b1 = Bd(1);  b2 = Bd(2);  c1 = Cc(1);  c2 = Cc(2);
+    x1 = x(1);  x2 = x(2);
+end
 for k = 1:N
     % medição: bloco de 20 ms + ruído + média móvel do firmware
-    fila(jf) = p + ruido(k);  jf = mod(jf, S.ruido.n_media) + 1;
+    fila(jf) = p + ruido(k);  jf = mod(jf, n_media) + 1;
     med = mean(fila);
     % PID (pid.h)
     e = sp(k) - med;
@@ -73,32 +83,34 @@ for k = 1:N
     med_ant = med;
     Pp = kp * e;  Dd = kd * deriv;
     u = Pp + integ + Dd;
-    if ~((u >= V.u_max && e > 0) || (u <= 0 && e < 0))
-        integ = min(max(integ + ki * e * Ts, 0), V.u_max);
+    if ~((u >= u_max && e > 0) || (u <= 0 && e < 0))
+        integ = min(max(integ + ki * e * Ts, 0), u_max);
     end
-    u = min(max(Pp + integ + Dd, 0), V.u_max);
+    u = min(max(Pp + integ + Dd, 0), u_max);
     % malha de posição a 500 Hz + folga + planta
     for j = 1:nint
         err = u - motor;
-        if dirv ~= 0, banda = V.parar; else, banda = V.partir; end
+        if dirv ~= 0, banda = parar; else, banda = partir; end
         novo = 0;
         if abs(err) > banda
-            novo = sign(err) * min(V.pwm_min + V.kp_pos * abs(err), V.pwm_max);
+            novo = sign(err) * min(pwm_min + kp_pos * abs(err), pwm_max);
         end
         nd_ = sign(novo);
         if nd_ ~= 0 && dirv ~= 0 && nd_ ~= dirv, novo = 0; nd_ = 0; end   % freia um ciclo
         if nd_ ~= 0 && dirv == 0, part(k) = true; end
         dirv = nd_;
-        motor = min(max(motor + V.v * novo / V.pwm_max * Ti, 0), 100);
+        motor = min(max(motor + vmax * novo / pwm_max * Ti, 0), 100);
         if motor - borb > g, borb = motor - g; elseif borb - motor > g, borb = motor + g; end
-        du = borb - P.u_off;
-        if strcmp(P.tipo, 'tf2')
-            x = Ad * x + Bd * du;
-            p = P.p_off + Cc * x;
+        du = borb - u_off;
+        if tf2
+            x1n = a11 * x1 + a12 * x2 + b1 * du;
+            x2 = a21 * x1 + a22 * x2 + b2 * du;
+            x1 = x1n;
+            p = p_off + (c1 * x1 + c2 * x2);
         else
             ud = buf(ib);  buf(ib) = du;  ib = mod(ib, nd + 1) + 1;
             yp = a * yp + (1 - a) * Kdc * ud;
-            p = P.p_off + yp;
+            p = p_off + yp;
         end
     end
     y(k) = med;  p_v(k) = p;  u_v(k) = u;  pos_v(k) = motor;  borb_v(k) = borb;
