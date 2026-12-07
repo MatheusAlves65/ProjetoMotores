@@ -1,9 +1,12 @@
 %% RODA_PSO  Sintonia do PID de contrapressão por PSO, com a função custo da proposta
 %
-% Antes: rode identifica_plantas (gera plantas_identificadas.mat com S, refA, refB).
+% Plantas, C1, C2 e referências vêm do config_otimizacao (os mesmos dos slides).
 % Escolha a planta (A: modelo de 2ª ordem; B: 1ª ordem com atraso), os limites e a
 % semente. Imprime a convergência, compara o resultado com C1 e C2 e desenha:
 %   1) melhor J por iteração;   2) resposta no cenário de degraus (C1 x PSO).
+% No fim, VALIDA: recalcula J com sementes de ruído que o PSO não viu
+% (S.custo.sementes_val). Se o J de validação ficar perto de 1, a melhora era sorte
+% das sementes usadas na otimização.
 %
 % Para as 32 execuções da proposta, chame pso_pid com semente = 1..32.
 
@@ -14,7 +17,7 @@ ub = [400 2000 15];
 opc = struct('n', 10, 'iter', 50, 'semente', SEMENTE);
 
 % ---- planta, referências e função custo
-load('plantas_identificadas.mat', 'S', 'refA', 'refB', 'C1', 'C2');
+[S, C1, C2, refA, refB] = config_otimizacao();
 if PLANTA == 'A', ref = refA; else, ref = refB; end
 fobj = @(g) custo_pid(g, PLANTA, ref, S);
 
@@ -34,6 +37,14 @@ lin = '%-6s %8.1f %8.1f %7.2f %7.1f %8.2f %7.2f %7.2f %8.3f   partidas/s %.2f\n'
 fprintf(lin, 'C1',  C1,  i1.Mp_pct,   i1.ess_mbar,   i1.Tr_s,   i1.Ts_s,   J1, i1.partidas_s);
 fprintf(lin, 'C2',  C2,  i2.Mp_pct,   i2.ess_mbar,   i2.Tr_s,   i2.Ts_s,   J2, i2.partidas_s);
 fprintf(lin, 'PSO', sol, iPSO.Mp_pct, iPSO.ess_mbar, iPSO.Tr_s, iPSO.Ts_s, J,  iPSO.partidas_s);
+
+% ---- validação: ruídos que o PSO não viu
+Sv = S;  Sv.custo.sementes = S.custo.sementes_val;
+refv = custo_pid(C1, PLANTA, [], Sv);
+Jv2 = custo_pid(C2,  PLANTA, refv, Sv);
+[JvP, ivP] = custo_pid(sol, PLANTA, refv, Sv);
+fprintf('\nValidação (sementes %d a %d): J C2 = %.3f | J PSO = %.3f (otimização: %.3f) | partidas/s %.2f\n', ...
+        Sv.custo.sementes(1), Sv.custo.sementes(end), Jv2, JvP, J, ivP.partidas_s);
 
 % ---- figuras
 figure('Color', 'w');
