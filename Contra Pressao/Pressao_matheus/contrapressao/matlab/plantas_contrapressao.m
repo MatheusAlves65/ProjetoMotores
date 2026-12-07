@@ -48,7 +48,6 @@ S.cen = struct('sp0', 0.06, 'aquece', 5, 'fim', 40, ...
 % função de custo
 S.custo = struct('w', [0.35 0.15 0.15 0.35], ...
                  'piso', [1 1 0.05 0.05], ...           % Mp %, e_ss mbar, Tr s, Ts s
-                 'part_max', 1.5, 'penal', 10, ...      % partidas/s acima disso: J += penal·excesso
                  'sementes', 1:5, ...                   % J = média nessas sementes de ruído
                  ...                                    % (uma semente só: J varia ~±25 %)
                  'sinal', 'p');                         % 'p' pressão real | 'y' medida
