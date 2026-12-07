@@ -17,9 +17,11 @@ ALGS     = {'PSO', 'DE', 'ABC'};
 PLANTAS  = {'A', 'B'};
 EXECUCOES = 1:32;
 ARQ      = 'resultados_otimizacao.mat';
+MOSTRAR_ITER = true;                 % true: uma linha por iteração/geração/ciclo
 lb = [20   50   0];                  % limites [kp ki kd]
 ub = [400 2000 15];
 
+fprintf('Calculando as referências do C1 (alguns minutos)...\n');
 [S, C1, C2, refA, refB] = config_otimizacao();
 Sv = S;  Sv.custo.sementes = S.custo.sementes_val;
 
@@ -34,6 +36,10 @@ else
     REFV = struct();  BASE = struct();
 end
 
+n_total = numel(PLANTAS) * numel(ALGS) * numel(EXECUCOES);
+n_feitas = sum(ismember({R.planta}, PLANTAS) & ismember({R.alg}, ALGS) & ...
+               ismember([R.exec], EXECUCOES));        % já feitas (ao continuar)
+n_novas = 0;  t_ini = tic;
 for ip = 1:numel(PLANTAS)
     pl = PLANTAS{ip};
     if pl == 'A', ref = refA; else, ref = refB; end
@@ -41,6 +47,7 @@ for ip = 1:numel(PLANTAS)
 
     % referência de validação e controladores convencionais (uma vez por planta)
     if ~isfield(REFV, pl)
+        fprintf('Planta %s: referência de validação...\n', pl);
         REFV.(pl) = custo_pid(C1, pl, [], Sv);
         [J1, i1] = custo_pid(C1, pl, REFV.(pl), Sv);
         [J2, i2] = custo_pid(C2, pl, REFV.(pl), Sv);
@@ -55,11 +62,14 @@ for ip = 1:numel(PLANTAS)
             if any(strcmp({R.alg}, alg) & strcmp({R.planta}, pl) & [R.exec] == e)
                 continue                                    % já feita
             end
+            n_feitas = n_feitas + 1;  n_novas = n_novas + 1;
+            fprintf('\n>> [%d/%d] planta %s, %s, execução %d/%d (início %s)\n', ...
+                    n_feitas, n_total, pl, alg, e, numel(EXECUCOES), datestr(now, 'HH:MM'));
             tic
             switch alg
-                case 'PSO', [sol, J, h] = pso_pid(fobj, lb, ub, struct('semente', e, 'mostrar', false));
-                case 'DE',  [sol, J, h] = de_pid(fobj, lb, ub, struct('semente', e, 'mostrar', false));
-                case 'ABC', [sol, J, h] = abc_pid(fobj, lb, ub, struct('semente', e, 'mostrar', false));
+                case 'PSO', [sol, J, h] = pso_pid(fobj, lb, ub, struct('semente', e, 'mostrar', MOSTRAR_ITER));
+                case 'DE',  [sol, J, h] = de_pid(fobj, lb, ub, struct('semente', e, 'mostrar', MOSTRAR_ITER));
+                case 'ABC', [sol, J, h] = abc_pid(fobj, lb, ub, struct('semente', e, 'mostrar', MOSTRAR_ITER));
             end
             [Jv, iv] = custo_pid(sol, pl, REFV.(pl), Sv);
             t = toc;
@@ -72,6 +82,8 @@ for ip = 1:numel(PLANTAS)
             save(ARQ, 'R', 'REFV', 'BASE', 'S', 'lb', 'ub');
             fprintf('%s %-3s exec %2d | kp %6.1f ki %6.1f kd %5.2f | J opt %.3f val %.3f | part/s %.2f | %3.0f s\n', ...
                     pl, alg, e, sol, J, Jv, iv.partidas_s, t);
+            falta = (n_total - n_feitas) * toc(t_ini) / n_novas;
+            fprintf('   salvo em %s | faltam %d execuções, ~%.1f h\n', ARQ, n_total - n_feitas, falta / 3600);
         end
     end
 end
