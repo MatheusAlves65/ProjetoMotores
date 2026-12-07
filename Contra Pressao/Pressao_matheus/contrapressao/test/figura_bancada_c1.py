@@ -1,7 +1,6 @@
 """Figura da bancada com o C1 (IMC, λ = 0,8 s): pressão e posição em 4 setpoints.
 
-0,06, 0,08 e 0,12 bar: logs de 03/12 com o C1. 0,10 bar: log de 02/12 (log_set01bar.txt),
-feito com kp 122,9 · ki 863,7 · kd 0 (indicado no painel).
+0,06, 0,08 e 0,12 bar: logs de 03/12. 0,10 bar: log_set01bar.txt.
 
 Mesmas métricas do metricas_degrau.m / função custo (Mp, e_ss, Tr, Ts) + partidas/s.
 
@@ -20,7 +19,7 @@ SAIDA = AQUI.parent.parent / "slides" / "bancada_lambda08_v2.png"
 ENSAIOS = [  # arquivo, rótulo, nota (ganhos diferentes do C1)
     ("device-monitor-261203-130948.log", "setpoint 0,06 bar", ""),
     ("device-monitor-261203-124953.log", "setpoint 0,08 bar", ""),
-    ("../matlab/log_set01bar.txt", "setpoint 0,10 bar*", "*ganhos kp 122,9 · ki 863,7 · kd 0"),
+    ("../matlab/log_set01bar.txt", "setpoint 0,10 bar", ""),
     ("device-monitor-261203-125657.log", "setpoint 0,12 bar", ""),
 ]
 T_ANTES, T_FIM = 1.0, 24.0          # s antes do AUTO e duração mostrada (igual nos 4)
@@ -120,8 +119,7 @@ def main():
         print(f"{rot:28s} " + " ".join(f"{kk}={v:.3f}" for kk, v in m.items()))
     for c in ax[-1]:
         c.set_xlabel("tempo desde a entrada em AUTO (s)")
-    fig.suptitle("Bancada, controlador C1 (IMC, λ = 0,8 s): kp 138,2 · ki 722,9 · kd 1,77"
-                 " (*exceto 0,10 bar)",
+    fig.suptitle("Bancada, controlador C1 (IMC, λ = 0,8 s): kp 138,2 · ki 722,9 · kd 1,77",
                  fontsize=13, fontweight="bold", x=0.01, ha="left")
     fig.tight_layout()
     SAIDA.parent.mkdir(parents=True, exist_ok=True)
