@@ -42,6 +42,12 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
   - `custo_pid.m`: J da proposta, média em sementes de ruído fixas, penalidade acima de
     1,5 partida/s. É a função-objetivo: `@(g) custo_pid(g, 'A', ref)`.
   - `compara_custo_C1_C2.m`: J dos dois controladores convencionais nas duas plantas.
+  - `identifica_plantas.m`: **ponto de partida da otimização.** Identifica a planta pelos
+    dois métodos (tfest 2p1z sobre os degraus 0->60; procest P1D sobre os 12 degraus
+    35->60, com comando e com posição), projeta C1 e C2 pelo IMC, monta as plantas A/B
+    do simulador e salva `plantas_identificadas.mat` com `S`, `C1`, `C2`, `refA`, `refB`,
+    `JA`, `JB`. Depois: `load plantas_identificadas; J = JA([kp ki kd])`.
+    Sem a toolbox (ou no Octave) usa mínimos quadrados com fminsearch.
 - `prepara_ident.m`: monta um `iddata` (um experimento por janela de tempo) de um log, para
   identificar no `ident` (Process Models, 1 polo + atraso) ou com `procest(dados, 'P1D')`.
 
