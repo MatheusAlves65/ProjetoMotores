@@ -53,6 +53,12 @@ Para bar: `p = p0 + escala·y`, com p0 e escala do `degraus_mq_parametros.csv` d
     disciplina (DE/rand/1/bin, F 0,5, CR 0,9; ABC de Karaboga, 10 fontes, limit 20).
     `roda_otimizador.m` roda uma execução (ALG = 'PSO', 'DE' ou 'ABC'; planta A ou B),
     compara com C1 e C2 e valida o resultado em sementes de ruído não vistas.
+  - `roda_experimento.m`: protocolo da proposta, 32 execuções × PSO/DE/ABC × plantas A e B,
+    com J de validação (sementes 101:120) em cada uma. Salva em `resultados_otimizacao.mat`
+    a cada execução e continua de onde parou. `junta_resultados.m` junta arquivos de
+    computadores diferentes.
+  - `estatistica_otimizacao.m`: resumo, Lilliefors, Kruskal-Wallis, Wilcoxon rank-sum par
+    a par, Wilcoxon signed-rank contra o C1, boxplots de J_val e partidas/s e convergência.
   - `pid_modelo1_cenario.m` e `pid_modelo2_cenario.m`: scripts curtos para os slides. Cada um
     parte do modelo identificado, calcula os ganhos pela tabela do IMC (C1: 2ª ordem, λ 0,8;
     C2: PI sobre o FOPDT, λ 0,4), simula o cenário de degraus, imprime Mp, |e_ss|, Tr e Ts por
