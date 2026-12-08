@@ -3,9 +3,8 @@
 Os quatro degraus (0,06 / 0,08 / 0,10 / 0,12 bar) estão num único log
 (logs/bancada_C2_4setpoints.log); cada trecho vai do "# AUTO" ao "# MANUAL" seguinte.
 
-Métricas com as definições do relatório: Mp e Tr (10-90 %) sobre a média móvel de 0,2 s,
-e_ss nos últimos 3 s, Ts = primeira entrada na faixa max(5 % do degrau, 5 mbar)
-com pelo menos 2 s seguidos dentro (média móvel de 1 s), partidas/s do motor.
+Mesmo layout (pressão + posição) e mesmas métricas da figura do C1
+(figura_bancada_c1.metricas), para as duas figuras serem comparáveis lado a lado.
 
     python test/figura_bancada_c2.py   -> ../slides/bancada_C2_4setpoints.png
 """
@@ -89,35 +88,41 @@ def br(x, fmt):
 
 
 def main():
+    """Mesmo layout e mesmas métricas da figura do C1 (figura_bancada_c1.py)."""
+    import figura_bancada_c1 as c1
     plt.rcParams.update({"font.size": 10, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.edgecolor": "#999999", "axes.titlesize": 11})
     trechos = le_trechos(LOG)
-    fig, ax = plt.subplots(2, 2, figsize=(12, 7.5), sharex=True, sharey=True)
-    for a, (t, p, pos, pwm, sp) in zip(ax.flat, trechos):
-        m = metricas(t, p, pwm, sp)
-        k = t <= T_FIM
-        a.axhspan(sp - m["faixa"], sp + m["faixa"], color=COR_FX, alpha=0.5, lw=0,
-                  label="faixa do Ts")
-        a.plot(t[k], p[k], color=COR_P, lw=1.1, label="pressão medida")
-        a.axhline(sp, color=COR_SP, lw=1.2, ls="--", label="setpoint")
-        a.set_ylim(-0.02, 0.16)
-        a.set_xlim(-T_ANTES, T_FIM)
-        a.yaxis.set_major_formatter(virgula(".2f"))
-        a.grid(True, color="#e5e5e5", lw=0.8)
-        a.set_title(f"setpoint {br(sp, '.2f')} bar", loc="left", fontweight="bold")
-        txt = (f"Mp {br(m['Mp'], '.0f')} %  ·  e_ss {br(m['ess'], '+.1f')} mbar  ·  "
-               f"Tr {br(m['Tr'], '.2f')} s  ·  Ts {br(m['Ts'], '.2f')} s\n"
-               f"desvio em regime ±{br(m['desvio'], '.1f')} mbar  ·  "
-               f"{br(m['part'], '.2f')} partidas/s")
-        a.text(0.99, 0.03, txt, transform=a.transAxes, ha="right", va="bottom",
-               fontsize=8.5, color="#444444",
-               bbox=dict(fc="white", ec="none", alpha=0.85, pad=2))
-        print(f"sp {sp:.2f}: " + " ".join(f"{kk}={v:.3f}" for kk, v in m.items()))
-    for a in ax[:, 0]:
+    fig, ax = plt.subplots(len(trechos), 2, figsize=(12, 9.5), sharex=True,
+                           gridspec_kw={"width_ratios": [1.6, 1]})
+    for r, (t, p, pos, pwm, sp) in enumerate(trechos):
+        m = c1.metricas(t, p, pwm, sp)
+        k = (t >= -T_ANTES) & (t <= T_FIM)
+        a = ax[r, 0]
+        a.plot(t[k], p[k], color=c1.COR_P, lw=1.2, label="pressão medida")
+        a.axhline(sp, color=c1.COR_SP, lw=1.2, ls="--", label="setpoint")
+        a.set_ylim(-0.01, 0.16)
         a.set_ylabel("pressão (bar)")
-    for a in ax[-1]:
-        a.set_xlabel("tempo desde a entrada em AUTO (s)")
-    ax[0, 0].legend(loc="upper left", ncol=3, frameon=False, fontsize=9)
+        a.yaxis.set_major_formatter(virgula(".2f"))
+        a.set_title(f"setpoint {br(sp, '.2f')} bar", loc="left", fontweight="bold")
+        txt = (f"Mp {m['Mp']:.0f} %  ·  e_ss {m['ess']:+.1f} mbar  ·  Tr {m['Tr']:.2f} s  ·  "
+               f"Ts {m['Ts']:.2f} s  ·  ±{m['desvio']:.1f} mbar").replace(".", ",")
+        a.set_title(txt, loc="right", fontsize=9, color="#444444")
+        b = ax[r, 1]
+        b.plot(t[k], pos[k], color=c1.COR_POS, lw=1.2, drawstyle="steps-post")
+        b.set_ylim(0, 80)
+        b.set_ylabel("posição (%)")
+        b.set_title(f"{m['part']:.2f} partidas/s".replace(".", ","), loc="right",
+                    fontsize=9, color="#444444")
+        for c in (a, b):
+            c.grid(True, color="#e5e5e5", lw=0.8)
+            c.set_xlim(-T_ANTES, T_FIM)
+        if r == 0:
+            a.legend(loc="upper left", ncol=2, frameon=False, fontsize=9)
+            b.set_title("posição estimada da válvula", loc="left", fontweight="bold")
+        print(f"sp {sp:.2f}: " + " ".join(f"{kk}={v:.3f}" for kk, v in m.items()))
+    for c in ax[-1]:
+        c.set_xlabel("tempo desde a entrada em AUTO (s)")
     fig.suptitle("Bancada, controlador C2 (IMC PI, λ = 0,4 s): kp 160,8 · ki 753 · kd 0",
                  fontsize=13, fontweight="bold", x=0.01, ha="left")
     fig.tight_layout()
