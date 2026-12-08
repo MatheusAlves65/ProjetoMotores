@@ -15,8 +15,8 @@ SAIDA = c1.AQUI.parent.parent / "slides" / "bancada_0p10_C1_C2_DE.png"
 
 ENSAIOS = [  # rótulo, ganhos
     ("C1 (IMC, λ = 0,8 s)", "kp 138,2 · ki 722,9 · kd 1,77"),
-    ("C2 (IMC PI, λ = 0,4 s)", "kp 160,8 · ki 753 · kd 0"),
     ("DE, melhor da planta A", "kp 31,5 · ki 549,5 · kd 12,15"),
+    ("C2 (IMC PI, λ = 0,4 s)", "kp 160,8 · ki 753 · kd 0"),
     ("DE, melhor da planta B", "kp 69,7 · ki 777,1 · kd 0"),
 ]
 
@@ -24,9 +24,9 @@ ENSAIOS = [  # rótulo, ganhos
 def carrega():
     t, p, pos, pwm, sp = c1.le_log(LOGS / "../matlab/log_set01bar.txt")
     yield t, p, pos, pwm, sp
+    yield c1.le_log(LOGS / "bancada_DE_A_0p10.log")
     yield next(tr for tr in c2.le_trechos(c2.LOG) if abs(tr[4] - 0.10) < 1e-6)
-    for arq in ("bancada_DE_A_0p10.log", "bancada_DE_B_0p10.log"):
-        yield c1.le_log(LOGS / arq)
+    yield c1.le_log(LOGS / "bancada_DE_B_0p10.log")
 
 
 def main():
