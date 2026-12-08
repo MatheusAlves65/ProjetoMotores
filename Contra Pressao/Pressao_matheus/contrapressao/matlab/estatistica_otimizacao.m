@@ -47,7 +47,7 @@ for ip = 1:numel(plantas)
     fprintf('\nNormalidade de J_val (Lilliefors, α = %.2f):\n', ALFA);
     for ia = find(ok)
         if numel(G{ia}) >= 4
-            [hn, pn] = lillietest(G{ia}, 'Alpha', ALFA);
+            [hn, pn] = lillietest(G{ia}, 'Alpha', ALFA, 'MCTol', 1e-3);   % p por Monte Carlo (a tabela só vai até 0,5)
             fprintf('  %-4s p = %.3f -> %s\n', ALGS{ia}, pn, ...
                     ifelse(hn, 'NÃO normal', 'normalidade não rejeitada'));
         end
