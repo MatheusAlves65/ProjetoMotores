@@ -601,6 +601,21 @@ partidas do motor por segundo.}
 \label{fig:bancada_C1}
 \end{figure}
 
+O C2 também foi ensaiado na bancada, nas mesmas quatro referências
+(Figura~\ref{fig:bancada_C2}). O comportamento é semelhante ao do C1: a média
+em regime fica a menos de 2,2~mbar da referência, a oscilação em regime fica
+entre $\pm$9 e $\pm$12~mbar e a válvula parte de 0,8 a 1,4 vezes por segundo.
+A subida é um pouco mais rápida em 0,06 e 0,08~bar, e o sobressinal é
+parecido.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{bancada_C2.png}
+\caption{Controlador C2 na bancada, nas quatro referências, no mesmo formato
+da Figura~\ref{fig:bancada_C1}.}
+\label{fig:bancada_C2}
+\end{figure}
+
 \subsection{Simulador da malha}
 \label{sec:simulador}
 
@@ -944,6 +959,76 @@ execuções, e o seu $J_{val}$ também é, em parte, fruto da seleção. O
 desempenho esperado de um ganho escolhido dessa forma fica mais perto das
 medianas da Tabela~\ref{tab:estatistica}, entre 0,92 e 0,97.
 
+\subsection{Validação em bancada}
+\label{sec:validacao_bancada}
+
+Os dois melhores ganhos da Tabela~\ref{tab:ganhos}, ambos do DE, foram
+gravados no firmware e ensaiados na bancada com referência de 0,10~bar. A
+Figura~\ref{fig:bancada_0p10} os compara com o C1 e o C2 na mesma referência,
+e a Tabela~\ref{tab:bancada_0p10} resume as métricas. As métricas
+seguem a Seção~\ref{sec:metodologia}, com uma adaptação no $T_s$: como a
+pressão medida inclui a flutuação de vazão da bancada e volta a sair da faixa
+em regime, o $T_s$ é o primeiro instante a partir do qual a pressão, suavizada
+por uma média móvel de 1~s, fica pelo menos 2~s seguidos na faixa de
+$\pm\max(5\,\%\ \text{do degrau},\ 5\ \text{mbar})$. O desvio é o
+desvio-padrão da pressão a partir de 3~s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{bancada_0p10.png}
+\caption{Bancada com referência de 0,10~bar: C1, melhor ganho do DE na planta
+A, C2 e melhor ganho do DE na planta B. À esquerda, a pressão medida; à
+direita, a posição estimada da válvula, os ganhos e as partidas por segundo.
+O $T_s$ indicado acima de cada painel usa a faixa das
+Figuras~\ref{fig:bancada_C1} e~\ref{fig:bancada_C2} ($\max(5\,\%,\ 3\sigma)$);
+o da Tabela~\ref{tab:bancada_0p10} usa a definição deste trabalho.}
+\label{fig:bancada_0p10}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Métricas na bancada com referência de 0,10~bar (um ensaio por
+controlador).}
+\label{tab:bancada_0p10}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccc}
+\toprule
+Controlador & $M_p$ (\%) & $e_{ss}$ (mbar) & $T_r$ (s) & $T_s$ (s) &
+Desvio (mbar) & Partidas/s \\
+\midrule
+C1 (IMC)            & 27 & +1,7 & 0,68 & 2,60 & $\pm$10,0 & 0,96 \\
+\textbf{DE, planta A} & \textbf{19} & \textbf{+0,4} & 1,64 & \textbf{1,82} &
+\textbf{$\pm$7,0} & \textbf{0,50} \\
+C2 (IMC PI)         & 26 & +1,8 & 0,72 & 8,96 & $\pm$10,6 & 1,21 \\
+DE, planta B        & 22 & +0,9 & 1,24 & --- & $\pm$10,4 & 1,29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O ganho do DE para a planta A ($K_p = 31,5$, $K_i = 549,5$, $K_d = 12,15$)
+foi o melhor na bancada. Ele teve o menor sobressinal, o menor erro em regime
+e a menor oscilação ($\pm$7~mbar, cerca de 30\,\% abaixo dos demais), e moveu
+a válvula metade das vezes que o C1 (0,50 contra 0,96 partidas por segundo).
+Isso confirma o que a simulação indicava: o $K_d$ alto amortece a válvula, que
+passa vários segundos parada sem perder a referência. O custo é a subida mais
+lenta ($T_r$ de 1,6~s, contra 0,7~s dos convencionais), consequência do $K_p$
+baixo.
+
+O ganho do DE para a planta B ($K_p = 69,7$, $K_i = 777,1$, $K_d = 0$) ficou
+parecido com o C2 em oscilação e em partidas, e apresentou uma oscilação lenta
+de cerca de $\pm$15~mbar que impediu a pressão de permanecer 2~s seguidos na
+faixa de acomodação; por isso a Tabela~\ref{tab:bancada_0p10} não traz o seu
+$T_s$. A simulação já indicava esse risco: na planta B, o DE foi o algoritmo
+que mais moveu a válvula.
+
+Esses resultados vêm de um único ensaio por controlador, em um único ponto de
+operação, e o C1 foi ensaiado em outro dia. Como a flutuação de vazão da
+bancada muda entre ensaios, eles indicam uma tendência, mas não têm valor
+estatístico. Ainda assim, a ordenação observada é coerente com a da
+simulação: o ganho da planta A, que tinha o menor $J_{val}$ e o menor
+esforço, também foi o melhor no experimento.
+
 \subsection{Discussão}
 
 A otimização funciona, mas o ganho de desempenho é pequeno, de 2 a 6\,\% na
@@ -972,8 +1057,8 @@ conclusões são:
 \begin{itemize}
 \item a planta foi identificada por dois métodos independentes, ambos com
 \textit{fit} acima de 92\,\% na curva média;
-\item dois PID convencionais foram sintonizados pelo IMC, e o C1 foi
-validado na bancada;
+\item dois PID convencionais foram sintonizados pelo IMC e ensaiados na
+bancada em quatro referências;
 \item a função custo da proposta foi implementada em um simulador que
 reproduz o firmware, a banda da malha de posição, a folga e o ruído, e foi
 complementada por uma validação em ruídos não vistos. Sem ela, o $J$ da
@@ -986,6 +1071,10 @@ do C1, $p < 0,01$), mas com 2,4 vezes mais partidas da válvula;
 \item os melhores ganhos individuais, do DE, ficam 11 a 12\,\% abaixo do C1
 sem aumentar o esforço, e mostram um padrão comum: $K_d$ bem maior que o do
 C1;
+\item na bancada, a 0,10~bar, o ganho do DE para a planta A teve o menor
+sobressinal, a menor oscilação ($\pm$7 contra $\pm$10~mbar) e metade das
+partidas da válvula em relação ao C1, ao custo de uma subida mais lenta; o
+ganho do DE para a planta B ficou equivalente ao C2;
 \item o ganho de desempenho é pequeno porque o sistema é limitado pelo
 hardware: pela banda e pela folga da válvula e pelo ruído da medição.
 \end{itemize}
@@ -994,8 +1083,8 @@ hardware: pela banda e pela folga da válvula e pelo ruído da medição.
 
 Por causa da manutenção no laboratório, a identificação e os testes foram
 feitos na bancada de fluxo de ar, e não no motor. Os ganhos otimizados foram
-avaliados apenas em simulação, e a sua validação experimental não foi feita
-dentro do prazo deste trabalho. Além disso, a função custo não penaliza o
+ensaiados na bancada apenas em uma referência (0,10~bar) e com um ensaio por
+controlador, o que não permite uma comparação estatística no experimento. Além disso, a função custo não penaliza o
 esforço da válvula, e o cenário não inclui perturbações de vazão ou de
 rotação, previstas na proposta.
 
@@ -1016,8 +1105,9 @@ observador, para reduzir o efeito da folga e das bandas da malha de posição.
 \begin{itemize}
 \item Refazer a identificação diretamente no motor, quando o laboratório sair
 da manutenção.
-\item Validar no motor, ou na bancada, os melhores ganhos de cada algoritmo,
-escolhidos entre os que não aumentam o esforço.
+\item Validar no motor os melhores ganhos, começando pelo do DE para a planta
+A, e repetir os ensaios de bancada em todas as referências, com várias
+repetições por controlador, para permitir a comparação estatística.
 \end{itemize}
 
 \textbf{Otimização e controle.}
