@@ -1,0 +1,1077 @@
+\documentclass[a4paper, 12pt]{article}
+
+\usepackage[portuges]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{verbatim}
+\usepackage{textcomp}
+\usepackage{gensymb}
+\usepackage{icomma}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage[margin=2.5cm,marginparwidth=2cm]{geometry}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+
+% Inclui a figura se o arquivo existir; senão, deixa um quadro indicando o arquivo
+\newcommand{\figuraopcional}[2]{%
+  \IfFileExists{figuras/#1}{\includegraphics[width=#2]{#1}}{%
+    \fbox{\parbox[c][4cm][c]{\dimexpr#2-2\fboxsep-2\fboxrule\relax}{\centering\small Inserir figura:\\ \texttt{figuras/\detokenize{#1}}}}}}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\textbf{\LARGE Universidade de Brasília}\\[0.5cm]
+\textbf{\large Departamento de Engenharia Mecânica}\\
+\textbf{\large Pós Graduação em Sistemas Mecatrônicos}\\
+[0.2cm]
+\vspace{20pt}
+\IfFileExists{Logo_UnB.png}{\includegraphics{Logo_UnB.png}\\[1cm]}{\vspace{1cm}}
+
+\par
+\vspace{20pt}
+\textbf{\LARGE  Otimização bioinspirada de um controlador PID para
+regulação de contrapressão em um dinamômetro de bancada.}\\
+\vspace{30pt}
+\textbf {\Large Autor:}\\[0.2cm]
+\Large {Matheus Alves do Nascimento		26/2122378}\\[0.1cm]
+
+\end{center}
+
+\par
+\vfill
+\begin{center}
+{{\normalsize Brasília}\\
+{\normalsize \today}}
+\end{center}
+\end{titlepage}
+
+%Sumário
+\newpage
+\tableofcontents
+\thispagestyle{empty}
+%End Sumário
+
+\newpage
+\section{Proposta de Projeto Final}
+
+\textbf{Título:} Otimização bioinspirada de um controlador PID para regulação de contrapressão em um dinamômetro de bancada.
+
+\subsection*{Problema}
+
+Em um dinamômetro de bancada, a pressão no sistema de escapamento pode ser
+ajustada por uma válvula de contrapressão acionada por um motor CC. Um
+transdutor mede a pressão no ponto de interesse e fornece o sinal de
+realimentação ao controlador.
+
+O problema consiste em manter a pressão medida próxima de uma referência
+definida pelo operador, mesmo diante de variações na rotação, na vazão dos
+gases e nas condições de funcionamento do sistema. O controlador deve
+apresentar baixo erro de rastreamento, pouca oscilação, pequeno sobressinal e
+tempo de acomodação reduzido.
+
+\subsection*{Objetivo geral}
+
+Desenvolver e otimizar um controlador PID para regular a contrapressão de um sistema de escapamento utilizado em um dinamômetro de bancada.
+
+\subsection*{Objetivos específicos}
+
+\begin{itemize}
+    \item Modelar ou identificar a relação entre o comando do motor CC e a
+    pressão no escapamento;
+    \item implementar um controlador PID para a válvula de contrapressão;
+    \item otimizar os ganhos $K_p$, $K_i$ e $K_d$ utilizando algoritmos
+    bioinspirados;
+    \item comparar os algoritmos PSO, DE e ABC;
+    \item avaliar o desempenho para diferentes referências de pressão;
+    \item analisar erro, sobressinal, tempo de acomodação e esforço de
+    controle;
+    \item aplicar testes estatísticos para comparar os algoritmos.
+\end{itemize}
+
+\subsection*{Controlador PID}
+
+O erro de controle será definido por:
+
+\begin{equation}
+e(t)=P_{\mathrm{ref}}(t)-P(t).
+\end{equation}
+
+O controlador PID será dado por:
+
+\begin{equation}
+u(t)=K_p e(t)
++K_i\int_0^t e(\tau)\,d\tau
++K_d\frac{de(t)}{dt}.
+\end{equation}
+
+\subsection*{Formulação do problema de otimização}
+
+A função de custo será formulada a partir das principais características da resposta ao degrau da planta controlada. Serão considerados o sobrepasso máximo, o erro de estado estacionário, o tempo de resposta e o tempo de estabilização. Dessa forma, a função de custo mono-objetivo será definida por:
+
+\begin{equation}
+J(K_p,K_i,K_d)
+=
+w_1\frac{M_p}{M_{p,\mathrm{ref}}}
++w_2\frac{|e_{\mathrm{ss}}|}{e_{\mathrm{ss,ref}}}
++w_3\frac{T_r}{T_{r,\mathrm{ref}}}
++w_4\frac{T_s}{T_{s,\mathrm{ref}}},
+\label{eq:funcao_custo_degrau}
+\end{equation}
+
+\noindent
+em que $M_p$ representa o sobrepasso máximo, $e_{\mathrm{ss}}$ é o erro de
+estado estacionário, $T_r$ é o tempo de resposta e $T_s$ é o tempo de
+estabilização. Os termos com subscrito ``ref'' são valores de referência
+utilizados para normalizar as métricas, enquanto $w_1$, $w_2$, $w_3$ e $w_4$
+são pesos que definem a importância relativa de cada critério. O objetivo da
+otimização é encontrar os ganhos $K_p$, $K_i$ e $K_d$ que minimizam o valor de
+$J$.
+\subsection*{Algoritmos}
+
+Serão comparados os algoritmos Particle Swarm Optimization (PSO),
+Differential Evolution (DE) e Artificial Bee Colony (ABC). Como referência,
+poderá ser utilizado um controlador PID ajustado por um método convencional.
+
+\begin{equation}
+    V = R\,i + K_e'\,\omega \qquad J'\,\frac{d\omega}{dt} = K_t'\,i - T_{atrito}
+\qquad \frac{d\theta}{dt} = \omega
+\end{equation}
+
+\subsection*{Protocolo experimental}
+
+Cada algoritmo será executado 32 vezes com inicializações independentes.
+Serão avaliadas diferentes referências de pressão e perturbações na vazão ou
+na rotação do sistema. Em cada execução serão registrados os ganhos
+encontrados, o valor final da função de custo, o erro de regime permanente, o
+tempo de acomodação, o sobressinal e o esforço de controle.
+
+Inicialmente, será aplicado um teste de normalidade aos valores finais da
+função de custo. Em seguida, será utilizado o teste de Kruskal--Wallis para
+comparar os algoritmos. Quando houver diferença significativa, serão
+realizados testes de Wilcoxon rank-sum para as comparações par a par, com
+nível de significância $\alpha=0{,}05$.
+
+\noindent
+
+\subsection{Cronograma}
+
+O projeto será desenvolvido no período de 1º de outubro a 12 de dezembro de
+2026, conforme o cronograma apresentado na Tabela~\ref{tab:cronograma}.
+
+\begin{table}[h]
+\centering
+\caption{Cronograma de desenvolvimento do projeto.}
+\label{tab:cronograma}
+\begin{tabular}{p{2.5cm}p{7.5cm}p{3cm}}
+Período & Atividade & Entregável \\
+01/10--04/10 &
+Revisão bibliográfica sobre controle PID, motor CC, válvula de contrapressão
+e algoritmos bioinspirados &
+Referências selecionadas \\
+
+05/10--11/10 &
+Definição da arquitetura do sistema e dos limites do atuador &
+Diagrama de blocos \\
+
+12/10--18/10 &
+Modelagem ou identificação da planta &
+Modelo do sistema \\
+
+19/10--25/10 &
+Implementação do controlador PID e definição dos limites dos ganhos &
+PID básico funcionando \\
+
+26/10--01/11 &
+Implementação e validação da função de custo &
+Função de custo validada \\
+
+02/11--08/11 &
+Implementação dos algoritmos PSO, DE e ABC &
+Códigos dos algoritmos \\
+
+09/11--15/11 &
+Testes preliminares e ajuste dos parâmetros &
+Configuração experimental \\
+
+16/11--22/11 &
+Execução das 32 repetições independentes por algoritmo &
+Banco de resultados \\
+
+23/11--29/11 &
+Cálculo das métricas e geração dos gráficos &
+Tabelas e figuras \\
+
+30/11--04/12 &
+Aplicação dos testes de normalidade, Kruskal--Wallis e Wilcoxon &
+Análise estatística \\
+
+05/12--07/12 &
+Discussão e interpretação dos resultados &
+Discussão preliminar \\
+
+08/12--09/12 &
+Redação do relatório final &
+Relatório completo \\
+
+10/12--11/12 &
+Revisão final do texto, códigos, tabelas e referências &
+Versão final revisada \\
+
+12/12 &
+Entrega ou apresentação do projeto &
+Projeto final \\
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\newpage
+\section{Introdução}
+
+A contrapressão de escape é a pressão que o motor precisa vencer para
+expulsar os gases através do sistema de escapamento. Ela é medida na saída da
+turbina, em motores turboalimentados, ou na saída do coletor, em motores
+aspirados \cite{jaaskelainen2009}. O aumento da contrapressão eleva o trabalho
+de bombeamento, reduz a pressão de sobrealimentação, prejudica a lavagem dos
+cilindros e a combustão e pode causar falhas nas vedações do turbocompressor.
+
+Em um veículo, a contrapressão é imposta pelo catalisador, pelos silenciosos e
+pela tubulação, e cresce com a rotação e a carga. A
+Tabela~\ref{tab:contrapressao_rpm} mostra um exemplo, obtido em ensaio de
+dinamômetro de um motor flex a plena carga: a contrapressão vai de cerca de
+0,01~bar a 1\,200~rpm até 0,56~bar a 6\,000~rpm.
+
+\begin{table}[H]
+\centering
+\caption{Contrapressão por rotação a plena carga (motor flex a etanol,
+borboleta 100\,\%). Dados de ensaio em dinamômetro, uso restrito.}
+\label{tab:contrapressao_rpm}
+\begin{tabular}{rr@{\hspace{1.5cm}}rr}
+\toprule
+rpm & bar & rpm & bar \\
+\midrule
+1\,200 & 0,009 & 3\,000 & 0,176 \\
+1\,300 & 0,012 & 3\,250 & 0,202 \\
+1\,400 & 0,016 & 3\,500 & 0,229 \\
+1\,450 & 0,019 & 3\,750 & 0,260 \\
+1\,500 & 0,023 & 4\,000 & 0,296 \\
+1\,750 & 0,046 & 4\,500 & 0,372 \\
+2\,000 & 0,070 & 5\,000 & 0,456 \\
+2\,250 & 0,097 & 5\,500 & 0,516 \\
+2\,500 & 0,125 & 6\,000 & 0,562 \\
+2\,750 & 0,149 &  &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No dinamômetro do laboratório, o escape do motor sai por um tubo reto até a
+atmosfera, e a contrapressão fica próxima de zero: o motor não sente a
+restrição que teria no veículo. Para reproduzir essa condição, foi instalada
+uma válvula borboleta motorizada no escape. A função do controlador é
+posicionar a válvula para que a contrapressão siga uma referência comandada,
+como as da Tabela~\ref{tab:contrapressao_rpm}.
+
+O controle dessa malha tem dificuldades próprias. A válvula é acionada por um
+motor CC sem sensor de posição, a borboleta quase não restringe o escoamento
+em boa parte do curso, o mecanismo tem folga, e o sinal de pressão é pequeno
+em relação ao fundo de escala do transdutor, o que deixa a medição ruidosa.
+Nessas condições, a sintonia do PID por métodos convencionais funciona, mas
+não há garantia de que esteja perto do melhor possível. Este trabalho usa
+três algoritmos bioinspirados, o \textit{Particle Swarm Optimization} (PSO),
+a \textit{Differential Evolution} (DE) e o \textit{Artificial Bee Colony}
+(ABC), para otimizar os ganhos do PID e compara os três estatisticamente.
+
+Como o laboratório do motor estava em manutenção durante o semestre, a
+identificação e os ensaios foram feitos em uma bancada de fluxo de ar, com a
+mesma válvula, o mesmo transdutor e o mesmo firmware que serão usados no
+motor.
+
+O restante do relatório está organizado assim: a Seção~\ref{sec:fundamentacao}
+resume a fundamentação teórica; a Seção~\ref{sec:metodologia} descreve o
+sistema, a identificação, os controladores convencionais, o simulador, a
+função custo e o protocolo experimental; a Seção~\ref{sec:resultados}
+apresenta e discute os resultados; e a Seção~\ref{sec:conclusoes} traz as
+conclusões, as limitações e os próximos passos.
+
+% =====================================================================
+\section{Fundamentação teórica}
+\label{sec:fundamentacao}
+
+\subsection{Controlador PID}
+
+O controlador PID na forma paralela calcula o sinal de controle a partir do
+erro $e = r - y$ entre a referência $r$ e a saída medida $y$:
+\begin{equation}
+u(t) = K_p\,e(t) + K_i\int_0^t e(\tau)\,d\tau - K_d\,\frac{dy_f(t)}{dt},
+\label{eq:pid_firmware}
+\end{equation}
+em que a ação derivativa é aplicada sobre a medição filtrada $y_f$, e não
+sobre o erro. Essa escolha evita o pico da derivada quando a referência muda
+em degrau \cite{ogata2010}. Na forma ideal, os ganhos se relacionam com o
+tempo integral $T_i$ e o tempo derivativo $T_d$ por $K_i = K_p/T_i$ e
+$K_d = K_p T_d$.
+
+\subsection{Sintonia por modelo interno (IMC)}
+
+O método do controle por modelo interno (IMC) parte de um modelo da planta e
+de uma malha fechada desejada de primeira ordem, $1/(\lambda s + 1)$. O
+parâmetro $\lambda$ é a constante de tempo da malha fechada e o único ajuste
+do método: $\lambda$ menor dá uma resposta mais rápida, e $\lambda$ maior, uma
+resposta mais robusta \cite{rivera1986}. Para os dois modelos usados neste
+trabalho, as regras são:
+
+\begin{itemize}
+\item planta de segunda ordem $K/[(\tau s+1)(\sigma s+1)]$, controlador PID:
+\begin{equation}
+K_p = \frac{\tau+\sigma}{K\lambda},\qquad T_i = \tau+\sigma,\qquad
+T_d = \frac{\tau\sigma}{\tau+\sigma};
+\label{eq:imc_2ordem}
+\end{equation}
+\item planta de primeira ordem com atraso $K e^{-\theta s}/(\tau s+1)$,
+controlador PI:
+\begin{equation}
+K_p = \frac{2\tau+\theta}{2K\lambda},\qquad T_i = \tau+\frac{\theta}{2}.
+\label{eq:imc_fopdt}
+\end{equation}
+\end{itemize}
+
+\subsection{Otimização por enxame de partículas (PSO)}
+
+O PSO \cite{kennedy1995} imita o movimento de um bando de pássaros. Cada
+partícula $i$ tem uma posição $\mathbf{x}_i$, que é uma solução candidata, e
+uma velocidade $\mathbf{v}_i$. A cada iteração, a velocidade é atualizada em
+direção à melhor posição já visitada pela partícula, $\mathbf{p}_i$, e à
+melhor posição do grupo, $\mathbf{g}$:
+\begin{align}
+\mathbf{v}_i &\leftarrow w\,\mathbf{v}_i
+ + c_1 r_1 (\mathbf{p}_i - \mathbf{x}_i)
+ + c_2 r_2 (\mathbf{g} - \mathbf{x}_i),\\
+\mathbf{x}_i &\leftarrow \mathbf{x}_i + \mathbf{v}_i,
+\end{align}
+em que $w$ é a inércia, $c_1$ e $c_2$ são os coeficientes cognitivo e social,
+e $r_1, r_2 \sim U(0,1)$. A aplicação do PSO à sintonia de PID é bem
+estabelecida na literatura \cite{gaing2004}.
+
+\subsection{Evolução diferencial (DE)}
+
+A DE \cite{storn1997} gera, para cada indivíduo $\mathbf{x}_i$, um vetor
+mutante a partir de três outros indivíduos distintos, somando a diferença
+entre dois deles ao terceiro (estratégia DE/rand/1):
+\begin{equation}
+\mathbf{v}_i = \mathbf{x}_{r_1} + F\,(\mathbf{x}_{r_2} - \mathbf{x}_{r_3}).
+\end{equation}
+O filho $\mathbf{u}_i$ recebe cada componente do mutante com probabilidade
+$C_R$ (cruzamento binomial), e pelo menos uma componente é sempre herdada. O
+filho substitui o pai se tiver custo menor ou igual.
+
+\subsection{Colônia artificial de abelhas (ABC)}
+
+O ABC \cite{karaboga2005} divide a colônia em três papéis. As abelhas
+operárias exploram a vizinhança da sua fonte de alimento, alterando uma
+coordenada:
+\begin{equation}
+v_{ij} = x_{ij} + \phi_{ij}\,(x_{ij} - x_{kj}),\qquad \phi_{ij}\sim U(-1,1),
+\end{equation}
+em que $k$ é outra fonte sorteada. As observadoras escolhem fontes com
+probabilidade ligada à qualidade e repetem essa busca nas melhores. Uma fonte
+que não melhora após um número de tentativas (o \textit{limite}) é abandonada,
+e a sua abelha vira escoteira e sorteia uma fonte nova.
+
+\subsection{Testes estatísticos}
+
+Como os algoritmos são estocásticos, a comparação entre eles precisa de
+várias execuções independentes e de testes estatísticos
+\cite{derrac2011}. Neste trabalho foram usados:
+\begin{itemize}
+\item o teste de Lilliefors, para verificar a normalidade de cada amostra;
+\item o teste de Kruskal--Wallis, não paramétrico, para verificar se ao
+menos um dos três algoritmos difere dos demais;
+\item o teste de Wilcoxon \textit{rank-sum} (Mann--Whitney), para as
+comparações par a par quando o Kruskal--Wallis indica diferença;
+\item o teste de Wilcoxon \textit{signed-rank} unilateral, para verificar se
+a mediana de $J$ de cada algoritmo é menor que 1, isto é, melhor que o
+controlador de referência.
+\end{itemize}
+O nível de significância é $\alpha = 0,05$. Nas comparações par a par também
+é indicado o limiar corrigido de Bonferroni, $0,05/3 \approx 0,0167$.
+
+% =====================================================================
+\section{Materiais e métodos}
+\label{sec:metodologia}
+
+\subsection{Bancada e hardware}
+
+Os ensaios foram feitos em uma bancada de fluxo de ar (MotorPower~200),
+em que um ventilador impõe uma vazão de ar por um tubo vertical. A válvula
+borboleta motorizada e o transdutor de pressão foram montados nesse tubo,
+reproduzindo a montagem prevista para o escape do motor. O sistema é composto
+por:
+\begin{itemize}
+\item válvula borboleta acionada por motor CC (atuador);
+\item ponte H BTS7960, que aciona o motor;
+\item microcontrolador ESP32, que executa as duas malhas de controle;
+\item transdutor de pressão XDB305, com fundo de escala de 10~bar.
+\end{itemize}
+
+\subsection{Arquitetura de controle}
+
+O controle tem duas malhas em cascata (Figura~\ref{fig:malha}):
+\begin{itemize}
+\item \textbf{malha de pressão}: um PID a 50~Hz, na forma da
+Equação~\eqref{eq:pid_firmware}, com derivada sobre a medição filtrada
+(constante de filtro de 0,05~s), anti-\textit{windup} e saída limitada a
+0--90\,\% de fechamento. A pressão medida passa por uma média móvel de 10
+amostras;
+\item \textbf{malha de posição}: a 500~Hz, sem sensor de posição. A posição da
+válvula é estimada a partir do acionamento do motor. O motor parte quando o
+erro de posição passa de 5\,\% e para quando fica abaixo de 0,7\,\%, com
+velocidade de cerca de 117\,\%/s.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\setlength{\unitlength}{0.9mm}
+\begin{picture}(160,40)
+\put(0,28){\makebox(0,0)[l]{\small $r$}}
+\put(4,28){\vector(1,0){8}}
+\put(14,28){\circle{4}}
+\put(16,28){\vector(1,0){5}}
+\put(21,22){\framebox(30,12){\shortstack{\small PID de pressão\\ \scriptsize 50 Hz, 0--90\,\%}}}
+\put(51,28){\vector(1,0){5}}
+\put(56,22){\framebox(32,12){\shortstack{\small Malha de posição\\ \scriptsize 500 Hz, banda 5\,\%}}}
+\put(88,28){\vector(1,0){5}}
+\put(93,22){\framebox(22,12){\shortstack{\small Válvula\\ \scriptsize folga 8\,\%}}}
+\put(115,28){\vector(1,0){5}}
+\put(120,22){\framebox(20,12){\shortstack{\small Planta\\ \scriptsize A ou B}}}
+\put(140,28){\vector(1,0){12}}
+\put(153,28){\makebox(0,0)[l]{\small $p$}}
+\put(146,28){\line(0,-1){22}}
+\put(146,6){\vector(-1,0){42}}
+\put(70,0){\framebox(34,12){\shortstack{\small Sensor + ruído\\ \scriptsize média móvel}}}
+\put(70,6){\line(-1,0){56}}
+\put(14,6){\vector(0,1){20}}
+\put(10,21){\makebox(0,0){\small $-$}}
+\end{picture}
+\caption{Diagrama de blocos da malha de contrapressão.}
+\label{fig:malha}
+\end{figure}
+
+\subsection{Restrições do sistema}
+
+As principais restrições observadas na bancada estão na
+Tabela~\ref{tab:restricoes}. Elas pesam na escolha dos ganhos: ganhos altos
+amplificam o ruído da medição e fazem o erro de posição cruzar a banda de
+5\,\%, e a válvula fica indo e voltando. Com a folga de 8\,\% no mecanismo, a
+combinação de banda, folga e ação integral cria um ciclo-limite em regime
+que nenhum ganho de PID elimina por completo.
+
+\begin{table}[H]
+\centering
+\caption{Restrições do sistema de contrapressão.}
+\label{tab:restricoes}
+\small
+\begin{tabular}{lp{8.5cm}}
+\toprule
+Restrição & Valor \\
+\midrule
+Fechamento máximo & 90\,\% (a válvula não fecha totalmente) \\
+Pressão máxima alcançável na bancada & $\approx$ 0,17 bar \\
+Velocidade da válvula & $\approx$ 117\,\%/s \\
+Banda da malha de posição & parte com erro $>$ 5\,\%, para com $<$ 0,7\,\% \\
+Folga do mecanismo & $\approx$ 8\,\% \\
+Borboleta & quase sem efeito de 0 a $\approx$ 45\,\% de fechamento \\
+Ruído da pressão & $\sigma \approx$ 22 mbar bruto; $\approx$ 7 mbar após a média móvel \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Identificação da planta}
+\label{sec:identificacao}
+
+A planta foi identificada por dois ensaios de degrau independentes, com a
+posição comandada da válvula como entrada e a pressão como saída, amostradas
+a cada 20~ms. Em ambos, os degraus foram repetidos, normalizados e
+ajustados por mínimos quadrados sobre a curva média \cite{ljung1999}.
+
+\textbf{Método 1 (modelo de 2ª ordem).} Foram aplicados 8 degraus de 0 a
+60\,\% de fechamento, com 5~s cada (Figura~\ref{fig:ident_A}). O modelo
+identificado, em bar/\%, é
+\begin{equation}
+G_A(s) = \frac{-0,1010\,s + 0,7064}{s^2 + 78,09\,s + 408,5},
+\label{eq:planta_A}
+\end{equation}
+com \textit{fit} de 93,4\,\% na curva média. Um modelo ARX não linear
+(\textit{nlarx}) ajustado aos mesmos dados alcançou 98,0\,\% e serviu para
+conferir o modelo linear. Os polos de $G_A$ ficam em $-5,64$ e
+$-72,45$~rad/s, o que corresponde a $\tau = 0,177$~s e $\sigma = 0,0138$~s, e
+o ganho estático é $K = 0,7064/408,5 = 1,73\times10^{-3}$~bar/\%.
+
+\textbf{Método 2 (1ª ordem com atraso).} Foram aplicados 12 degraus de 35 a
+60\,\% de fechamento, começando da região em que a borboleta já restringe o
+escoamento (Figura~\ref{fig:ident_B}). O modelo identificado é
+\begin{equation}
+G_2(s) = \frac{0,00332\,e^{-0,157\,s}}{0,135\,s + 1},
+\label{eq:planta_B_ident}
+\end{equation}
+com \textit{fit} de 92,3\,\%.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ident_planta_A.png}
+\caption{Método 1: oito degraus de 0 a 60\,\% e ajuste do modelo à forma
+normalizada.}
+\label{fig:ident_A}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{ident_planta_B.png}
+\caption{Método 2: doze degraus de 35 a 60\,\% e ajuste do modelo de 1ª ordem
+com atraso.}
+\label{fig:ident_B}
+\end{figure}
+
+O atraso de 0,157~s do método 2 inclui o tempo que a válvula leva para
+percorrer o degrau, limitada a 117\,\%/s, e o tempo de partida da malha de
+posição. Como o simulador da Seção~\ref{sec:simulador} representa essas
+dinâmicas de forma explícita, a planta B usada na otimização foi reajustada
+para descontá-las:
+\begin{equation}
+G_B(s) = \frac{0,00342\,e^{-0,040\,s}}{0,120\,s + 1}.
+\label{eq:planta_B}
+\end{equation}
+Nas duas plantas, o simulador soma ainda a pressão de repouso com a válvula
+aberta, de 0,021~bar.
+
+\subsection{Controladores convencionais}
+
+Foram sintonizados dois controladores pelo IMC, um para cada modelo
+(Tabela~\ref{tab:imc}). O C1 usa a regra da
+Equação~\eqref{eq:imc_2ordem} sobre o modelo $G_A$, com $\lambda = 0,8$~s. O
+C2 usa a regra da Equação~\eqref{eq:imc_fopdt} sobre o modelo $G_2$, com
+$\lambda = 0,4$~s, e resulta em um PI. Como exemplo, para o C1:
+\begin{gather*}
+K_p = \frac{0,191}{1,73\times10^{-3}\cdot 0,8} = 138,2,\qquad
+K_i = \frac{K_p}{T_i} = \frac{138,2}{0,191} = 722,9,\\
+K_d = K_p T_d = 138,2\cdot 0,0128 = 1,77.
+\end{gather*}
+
+\begin{table}[H]
+\centering
+\caption{Controladores sintonizados pelo IMC.}
+\label{tab:imc}
+\small
+\begin{tabular}{lll}
+\toprule
+ & C1 & C2 \\
+\midrule
+Modelo & $G_A$, 2ª ordem (método 1) & $G_2$, 1ª ordem com atraso (método 2) \\
+Regra IMC & $K/[(\tau s+1)(\sigma s+1)]$, PID & $K e^{-\theta s}/(\tau s+1)$, PI \\
+$T_i$ & $\tau+\sigma = 0,191$ s & $\tau+\theta/2 = 0,214$ s \\
+$T_d$ & $\tau\sigma/(\tau+\sigma) = 0,013$ s & --- \\
+$\lambda$ & 0,8 s & 0,4 s \\
+\midrule
+$K_p$ / $K_i$ / $K_d$ & \textbf{138,2 / 722,9 / 1,77} & \textbf{160,8 / 753,0 / 0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O C1 foi implementado no firmware e testado na bancada nas referências de
+0,06, 0,08, 0,10 e 0,12~bar (Figura~\ref{fig:bancada_C1}). Ele foi adotado
+como controlador de referência para a função custo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{bancada_C1.png}
+\caption{Controlador C1 na bancada, nas quatro referências. À esquerda, a
+pressão medida; à direita, a posição estimada da válvula e o número de
+partidas do motor por segundo.}
+\label{fig:bancada_C1}
+\end{figure}
+
+\subsection{Simulador da malha}
+\label{sec:simulador}
+
+Cada avaliação da função custo exige simular respostas ao degrau, e cada
+execução de um algoritmo faz centenas de avaliações. Por isso a otimização
+foi feita em simulação. O simulador, escrito em MATLAB, copia o firmware e
+inclui o que o modelo linear não tem:
+\begin{itemize}
+\item o PID a 50~Hz da Equação~\eqref{eq:pid_firmware}, com saída de 0 a
+90\,\%, anti-\textit{windup} e derivada filtrada;
+\item a malha de posição a 500~Hz, com as bandas de 5\,\% e 0,7\,\% e a
+velocidade de 117\,\%/s;
+\item a folga de 8\,\% entre o motor e a borboleta;
+\item a planta A ou B e o ruído do sensor, gaussiano com
+$\sigma = 22$~mbar, seguido da média móvel de 10 amostras.
+\end{itemize}
+
+O simulador foi validado com o C1. A oscilação em regime ficou em
+$\pm$9 a 10~mbar no simulador e $\pm$10 a 12~mbar na bancada, e o número de
+partidas da válvula, em 0,8 a 1,0 por segundo no simulador e 0,96 a 1,51 por
+segundo na bancada. A ordem de grandeza é a mesma, com a bancada um pouco
+mais agitada, o que é esperado, já que a vazão real também oscila.
+
+O ruído é gerado a partir de uma semente do gerador de números aleatórios.
+Cada semente produz uma sequência de ruído diferente e reprodutível, o que
+permite avaliar todos os candidatos nas mesmas condições.
+
+\subsection{Cenário e métricas}
+
+O cenário de avaliação parte do regime a 0,06~bar e aplica quatro degraus de
+10~s: 0,06 $\to$ 0,10 $\to$ 0,08 $\to$ 0,04 $\to$ 0,06~bar. São subidas e
+descidas de 20 e 40~mbar, para que a folga apareça nos dois sentidos. As
+métricas são calculadas sobre a pressão real (sem o ruído do sensor), em cada
+degrau, e depois promediadas:
+\begin{itemize}
+\item $M_p$: sobressinal, pico além do valor final, em \% do degrau, sobre a
+pressão suavizada por uma média móvel de 0,2~s;
+\item $e_{ss}$: erro médio nos últimos 3~s do degrau, em mbar;
+\item $T_r$: tempo de subida de 10\,\% a 90\,\% do degrau;
+\item $T_s$: tempo de acomodação, o último instante em que a resposta sai da
+faixa de $\pm\max(5\,\%\ \text{do degrau},\ 5\ \text{mbar})$, desde que depois
+ela fique pelo menos 2~s dentro da faixa até o fim do degrau. Se isso não
+acontece, $T_s$ é igual à duração do degrau (10~s).
+\end{itemize}
+A faixa do $T_s$ é fixa. Uma versão anterior usava uma faixa de
+$3\sigma$ do ruído, e verificou-se que ela favorecia respostas oscilatórias
+que cruzavam a faixa no momento certo.
+
+\subsection{Função custo}
+
+A função custo é a da proposta (Equação~\ref{eq:funcao_custo_degrau}), com
+pesos $w_1 = 0,35$, $w_2 = 0,15$, $w_3 = 0,15$ e $w_4 = 0,35$. Os pesos
+somam 1 e dão mais importância ao sobressinal e à acomodação, que são os
+critérios mais ligados à oscilação da válvula. Cada avaliação de $J$ é
+calculada assim:
+\begin{enumerate}
+\item simula-se o candidato no cenário com 20 sementes de ruído (sementes 1 a
+20), o que dá 4 degraus $\times$ 20 sementes $=$ 80 respostas por planta;
+\item cada métrica é a média das 80 respostas;
+\item cada métrica é dividida pela mesma métrica do C1, calculada da mesma
+forma;
+\item as razões são multiplicadas pelos pesos e somadas.
+\end{enumerate}
+Com isso, o próprio C1 tem $J = 1$, um candidato com $J < 1$ é melhor que o
+C1, e um com $J > 1$ é pior. Há uma função custo para cada planta, $J_A$ e
+$J_B$. As referências estão na Tabela~\ref{tab:referencias}.
+
+\begin{table}[H]
+\centering
+\caption{Métricas do C1 usadas como referência (média de 80 respostas).}
+\label{tab:referencias}
+\begin{tabular}{lccccc}
+\toprule
+Planta & $M_{p,\mathrm{ref}}$ (\%) & $e_{ss,\mathrm{ref}}$ (mbar) &
+$T_{r,\mathrm{ref}}$ (s) & $T_{s,\mathrm{ref}}$ (s) & Partidas/s \\
+\midrule
+A & 21,9 & 2,47 & 1,27 & 6,01 & 0,85 \\
+B & 40,5 & 2,93 & 0,79 & 7,30 & 0,93 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Exemplo: C2 nas duas plantas.} As métricas do C2 são
+$M_p = 21,8\,\%$, $e_{ss} = 2,11$~mbar, $T_r = 1,13$~s e $T_s = 5,53$~s na
+planta A, e $44,6\,\%$, $2,50$~mbar, $0,81$~s e $7,08$~s na planta B. Assim,
+\begin{align*}
+J_A &= 0,35\cdot\tfrac{21,8}{21,9} + 0,15\cdot\tfrac{2,11}{2,47}
+     + 0,15\cdot\tfrac{1,13}{1,27} + 0,35\cdot\tfrac{5,53}{6,01}\\
+    &= 0,348 + 0,128 + 0,133 + 0,322 = 0,931,\\
+J_B &= 0,35\cdot\tfrac{44,6}{40,5} + 0,15\cdot\tfrac{2,50}{2,93}
+     + 0,15\cdot\tfrac{0,81}{0,79} + 0,35\cdot\tfrac{7,08}{7,30}\\
+    &= 0,385 + 0,128 + 0,154 + 0,339 = 1,008.
+\end{align*}
+
+\textbf{Esforço de controle.} Como na proposta, o esforço não entra em $J$.
+Ele é medido à parte pelo número de partidas do motor da válvula por segundo,
+que está ligado ao desgaste do atuador.
+
+\textbf{Validação em ruído novo.} Com poucas sementes, os algoritmos
+aprendem o próprio ruído: encontram ganhos que se dão bem naquelas sequências
+específicas. Para medir o desempenho real, os ganhos finais de cada execução
+foram reavaliados em outras 20 sementes (101 a 120), que nenhum algoritmo
+viu. Esse é o \textbf{$J$ de validação}, $J_{val}$, usado em toda a análise
+estatística. O exemplo do C2 mostra o efeito: na planta A, o seu $J$ passa de
+0,931 nas sementes da otimização para 1,078 nas de validação.
+
+\subsection{Configuração dos algoritmos}
+
+Os três algoritmos otimizam $\mathbf{x} = [K_p,\ K_i,\ K_d]$ nos limites
+$K_p \in [20, 400]$, $K_i \in [50, 2000]$ e $K_d \in [0, 15]$, e recebem o
+mesmo orçamento de 510 avaliações de $J$, para que a comparação seja justa.
+Os parâmetros estão na Tabela~\ref{tab:parametros}. As implementações foram
+adaptadas dos códigos de referência da disciplina. No ABC, foi corrigido um
+detalhe do código original: o contador de tentativas de uma fonte não era
+zerado quando ela era substituída por uma escoteira.
+
+\begin{table}[H]
+\centering
+\caption{Parâmetros dos algoritmos.}
+\label{tab:parametros}
+\begin{tabular}{lp{11cm}}
+\toprule
+Algoritmo & Parâmetros \\
+\midrule
+PSO & 10 partículas, 50 iterações; $c_1 = c_2 = 1,49$; inércia $w$
+decrescendo linearmente de 0,9 a 0,4; velocidade máxima de 20\,\% da faixa
+de cada variável \\
+DE & DE/rand/1/bin; 10 indivíduos, 50 gerações; $F = 0,5$; $C_R = 0,9$ \\
+ABC & 20 abelhas (10 fontes); limite de abandono de 20 tentativas; parada em
+510 avaliações \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Protocolo experimental}
+
+Cada algoritmo foi executado 32 vezes em cada planta, com sementes de
+inicialização independentes, o que dá $32\times 3\times 2 = 192$ execuções.
+Em cada execução foram registrados os ganhos finais, o $J$ da otimização, o
+$J$ de validação, as métricas $M_p$, $e_{ss}$, $T_r$ e $T_s$, as partidas da
+válvula por segundo e a curva de convergência. A análise dos 32 valores de
+$J_{val}$ de cada algoritmo seguiu quatro passos: (1) teste de normalidade de
+Lilliefors; (2) Kruskal--Wallis entre os três algoritmos; (3) Wilcoxon
+\textit{rank-sum} par a par, quando houvesse diferença; e (4) Wilcoxon
+\textit{signed-rank} unilateral contra o C1 ($H_1$: mediana de $J_{val} < 1$).
+
+% =====================================================================
+\section{Resultados e discussão}
+\label{sec:resultados}
+
+\subsection{Controladores convencionais}
+
+A Tabela~\ref{tab:J_convencionais} resume o C1 e o C2 nas duas plantas. Os
+dois ficam próximos: o C2 é um pouco melhor nas sementes da otimização da
+planta A, mas a diferença desaparece nas sementes de validação. Isso mostra
+o tamanho da variação causada só pelo ruído, cerca de 0,1 em $J$, e é o
+motivo da etapa de validação.
+
+\begin{table}[H]
+\centering
+\caption{$J$ dos controladores convencionais.}
+\label{tab:J_convencionais}
+\begin{tabular}{llcc}
+\toprule
+Planta & Controlador & $J$ (sementes 1--20) & $J_{val}$ (sementes 101--120) \\
+\midrule
+\multirow{2}{*}{A} & C1 & 1 & $\approx$ 1 \\
+ & C2 & 0,931 & 1,078 \\
+\midrule
+\multirow{2}{*}{B} & C1 & 1 & $\approx$ 1 \\
+ & C2 & 1,008 & 1,026 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Desempenho dos algoritmos}
+
+A Tabela~\ref{tab:estatistica} e a Figura~\ref{fig:boxplots} mostram o $J$
+de validação das 32 execuções de cada algoritmo.
+
+\begin{table}[H]
+\centering
+\caption{$J$ de validação: mediana e faixa das 32 execuções, normalidade e
+comparação com o C1.}
+\label{tab:estatistica}
+\small
+\begin{tabular}{llccc}
+\toprule
+Planta & Algoritmo & $J_{val}$: mediana [mín--máx] & Normal? (Lilliefors) &
+Melhor que o C1? ($p$) \\
+\midrule
+\multirow{3}{*}{A} & PSO & 0,997 [0,920--1,128] & sim ($p = 0,10$) & não (0,29) \\
+ & DE  & 0,984 [0,882--1,108] & sim ($p = 0,58$) & sim (0,036) \\
+ & ABC & 1,015 [0,934--1,088] & sim ($p = 0,41$) & não (0,80) \\
+\midrule
+\multirow{3}{*}{B} & PSO & 0,980 [0,883--1,101] & sim ($p = 0,25$) & sim (0,015) \\
+ & DE  & \textbf{0,939 [0,867--1,019]} & sim ($p = 0,25$) & sim ($<$ 0,001) \\
+ & ABC & 0,972 [0,899--1,118] & não ($p = 0,03$) & não (0,059) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+\centering
+\figuraopcional{boxplot_plantaA.png}{\linewidth}
+\caption{Planta A}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\textwidth}
+\centering
+\figuraopcional{boxplot_plantaB.png}{\linewidth}
+\caption{Planta B}
+\end{subfigure}
+\caption{$J$ de validação das 32 execuções de cada algoritmo. A linha
+tracejada marca $J = 1$, o C1.}
+\label{fig:boxplots}
+\end{figure}
+
+\textbf{Planta A.} O teste de Kruskal--Wallis não indicou diferença entre os
+algoritmos ($p = 0,126$). As três medianas ficam entre 0,98 e 1,02, isto é,
+no mesmo nível do C1. Só o DE ficou abaixo de 1 pelo teste
+\textit{signed-rank} ($p = 0,036$), mas esse resultado não se mantém com a
+correção de Bonferroni para três comparações ($0,036 > 0,0167$).
+
+\textbf{Planta B.} O Kruskal--Wallis indicou diferença ($p = 0,003$). Nas
+comparações par a par, o DE foi melhor que o PSO ($p = 0,009$) e que o ABC
+($p = 0,001$), e o PSO e o ABC não diferiram entre si ($p = 0,68$). O DE teve
+a menor mediana, 0,939, cerca de 6\,\% abaixo do C1, e também a menor
+dispersão. PSO e DE ficaram abaixo do C1 com significância, mesmo com a
+correção de Bonferroni.
+
+Na maioria dos casos as amostras são normais, com exceção do ABC na planta
+B. Como os testes usados são não paramétricos, a conclusão não depende dessa
+hipótese.
+
+\textbf{Otimismo do $J$ da otimização.} A mediana do $J$ nas sementes da
+otimização ficou entre 0,83 e 0,88 para todos os algoritmos, bem abaixo do
+$J$ de validação. A diferença, de cerca de 0,1, é o quanto os algoritmos
+aprenderam o ruído específico das sementes usadas. Sem a etapa de validação,
+a melhora teria sido superestimada.
+
+\subsection{Esforço da válvula}
+
+A Tabela~\ref{tab:esforco} mostra a mediana das partidas da válvula por
+segundo.
+
+\begin{table}[H]
+\centering
+\caption{Partidas da válvula por segundo (mediana das 32 execuções).}
+\label{tab:esforco}
+\begin{tabular}{lcccc}
+\toprule
+ & C1 & PSO & DE & ABC \\
+\midrule
+Planta A & 0,83 & 0,81 & 0,70 & 0,72 \\
+Planta B & 0,96 & 1,14 & 2,29 & 1,01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Na planta A, DE e ABC chegam ao mesmo $J$ do C1 movendo menos a válvula,
+com cerca de 15\,\% menos partidas. Na planta B, a vantagem do DE em $J$ vem
+com 2,4 vezes mais partidas que o C1, e o PSO e o ABC variam muito entre
+execuções (de 0,7 a 3,5 partidas/s). Como o esforço não entra na função
+custo, nada impede o algoritmo de trocar desgaste do atuador por uma pequena
+melhora de desempenho. Esse é o principal efeito colateral da formulação da
+proposta.
+
+\subsection{Convergência}
+
+A Figura~\ref{fig:convergencia} mostra a mediana das curvas de convergência.
+PSO e DE descem mais rápido nas primeiras 200 avaliações. Com o orçamento de
+510 avaliações, o ABC termina cerca de 0,02 acima dos outros dois, o que é
+coerente com a sua busca mais local, uma coordenada por vez.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.49\textwidth}
+\centering
+\figuraopcional{convergencia_plantaA.png}{\linewidth}
+\caption{Planta A}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.49\textwidth}
+\centering
+\figuraopcional{convergencia_plantaB.png}{\linewidth}
+\caption{Planta B}
+\end{subfigure}
+\caption{Mediana das 32 curvas de convergência ($J$ da otimização em função
+do número de avaliações).}
+\label{fig:convergencia}
+\end{figure}
+
+\subsection{Ganhos obtidos}
+
+Para indicar um ganho para uso prático, foi escolhido, de cada algoritmo e
+planta, o de menor $J$ de validação entre os que não aumentam as partidas da
+válvula em relação ao C1 (Tabela~\ref{tab:ganhos}).
+
+\begin{table}[H]
+\centering
+\caption{Melhor ganho de cada algoritmo entre os que não aumentam o esforço.}
+\label{tab:ganhos}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrrrcc}
+\toprule
+Planta & Controlador & $K_p$ & $K_i$ & $K_d$ & $J_{val}$ & Partidas/s \\
+\midrule
+\multirow{4}{*}{A} & C1 (IMC, referência) & 138,2 & 722,9 & 1,77 & 1 & 0,83 \\
+ & PSO (exec.~11) & 107,1 & 562,5 & 12,03 & 0,922 & 0,77 \\
+ & \textbf{DE (exec.~20)} & \textbf{31,5} & \textbf{549,3} & \textbf{12,15} & \textbf{0,882} & \textbf{0,67} \\
+ & ABC (exec.~6) & 57,4 & 547,3 & 11,70 & 0,934 & 0,69 \\
+\midrule
+\multirow{4}{*}{B} & C1 (IMC, referência) & 138,2 & 722,9 & 1,77 & 1 & 0,96 \\
+ & PSO (exec.~21) & 41,4 & 512,1 & 14,91 & 0,900 & 0,73 \\
+ & \textbf{DE (exec.~9)} & \textbf{69,7} & \textbf{777,1} & \textbf{0,00} & \textbf{0,892} & \textbf{0,88} \\
+ & ABC (exec.~9) & 91,7 & 656,8 & 7,82 & 0,912 & 0,88 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+O DE forneceu o melhor ganho nas duas plantas: na planta A, $J$ 12\,\% abaixo
+do C1 com 19\,\% menos partidas; na planta B, $J$ 11\,\% abaixo com 8\,\%
+menos partidas.
+
+Os três algoritmos convergiram para o mesmo padrão: $K_i$ parecido com o do
+C1 (510 a 780), $K_d$ bem maior (8 a 15, contra 1,77) e $K_p$ variando de 31
+a 107 sem mudar muito o $J$. Isso indica que o C1 já estava perto do ótimo em
+$K_i$, que $J$ é pouco sensível a $K_p$ nessa região, e que a melhora vem do
+termo derivativo: a derivada alta freia a válvula antes de ela chegar ao alvo,
+o que reduz o sobressinal e as partidas. A exceção é o DE da planta B, um PI
+($K_d = 0$) com $K_i$ maior, que compensa o atraso de 40~ms com mais ação
+integral.
+
+Esses valores devem ser lidos com cuidado. Cada ganho é o melhor de 32
+execuções, e o seu $J_{val}$ também é, em parte, fruto da seleção. O
+desempenho esperado de um ganho escolhido dessa forma fica mais perto das
+medianas da Tabela~\ref{tab:estatistica}, entre 0,92 e 0,97.
+
+\subsection{Discussão}
+
+A otimização funciona, mas o ganho de desempenho é pequeno, de 2 a 6\,\% na
+mediana. O limite está no atuador e na medição, não no PID. A banda de partida
+de 5\,\% e a folga de 8\,\% criam um ciclo-limite em regime que nenhum ajuste
+de ganhos elimina. O sinal de pressão, por sua vez, ocupa cerca de 1\,\% do
+fundo de escala do transdutor de 10~bar, de modo que o ruído
+($\sigma \approx 22$~mbar antes da filtragem) é da mesma ordem dos degraus de
+20 e 40~mbar do cenário. Nessas condições, os algoritmos acabam explorando
+sobretudo um compromisso entre amortecer a válvula ($K_d$ alto) e responder
+rápido, e a fronteira desse compromisso já está perto do C1.
+
+Entre os algoritmos, o DE foi o mais consistente: igual aos demais na planta
+A, melhor na planta B e com o melhor ganho individual nas duas. O preço é o
+esforço: na planta B, a sua mediana de partidas é 2,4 vezes a do C1. O PSO
+convergiu tão rápido quanto o DE, mas com mais dispersão entre execuções, e o
+ABC precisaria de mais avaliações para alcançar os outros dois.
+
+% =====================================================================
+\section{Conclusões}
+\label{sec:conclusoes}
+
+Este trabalho otimizou os ganhos do PID de uma malha de contrapressão com
+três algoritmos bioinspirados e comparou-os estatisticamente. As principais
+conclusões são:
+\begin{itemize}
+\item a planta foi identificada por dois métodos independentes, ambos com
+\textit{fit} acima de 92\,\% na curva média;
+\item dois PID convencionais foram sintonizados pelo IMC, e o C1 foi
+validado na bancada;
+\item a função custo da proposta foi implementada em um simulador que
+reproduz o firmware, a banda da malha de posição, a folga e o ruído, e foi
+complementada por uma validação em ruídos não vistos. Sem ela, o $J$ da
+otimização superestima a melhora em cerca de 0,1;
+\item na planta A, PSO, DE e ABC são equivalentes entre si e ao C1
+(Kruskal--Wallis, $p = 0,13$), e DE e ABC movem menos a válvula, com cerca
+de 15\,\% menos partidas;
+\item na planta B, o DE é o melhor algoritmo ($J_{val} = 0,939$, 6\,\% abaixo
+do C1, $p < 0,01$), mas com 2,4 vezes mais partidas da válvula;
+\item os melhores ganhos individuais, do DE, ficam 11 a 12\,\% abaixo do C1
+sem aumentar o esforço, e mostram um padrão comum: $K_d$ bem maior que o do
+C1;
+\item o ganho de desempenho é pequeno porque o sistema é limitado pelo
+hardware: pela banda e pela folga da válvula e pelo ruído da medição.
+\end{itemize}
+
+\subsection{Limitações}
+
+Por causa da manutenção no laboratório, a identificação e os testes foram
+feitos na bancada de fluxo de ar, e não no motor. Os ganhos otimizados foram
+avaliados apenas em simulação, e a sua validação experimental não foi feita
+dentro do prazo deste trabalho. Além disso, a função custo não penaliza o
+esforço da válvula, e o cenário não inclui perturbações de vazão ou de
+rotação, previstas na proposta.
+
+\subsection{Próximos passos}
+
+\textbf{Medição.}
+\begin{itemize}
+\item Trocar o transdutor de pressão por um de fundo de escala menor. O atual
+é de 10~bar, e o cenário opera entre 0,04 e 0,12~bar, cerca de 1\,\% da
+escala, o que deixa o ruído grande em relação aos degraus.
+\item Melhorar o tratamento do ruído na medição, com filtragem e com
+aterramento e blindagem do sinal.
+\item Estimar melhor a posição da válvula, com um sensor de posição ou um
+observador, para reduzir o efeito da folga e das bandas da malha de posição.
+\end{itemize}
+
+\textbf{Validação no motor.}
+\begin{itemize}
+\item Refazer a identificação diretamente no motor, quando o laboratório sair
+da manutenção.
+\item Validar no motor, ou na bancada, os melhores ganhos de cada algoritmo,
+escolhidos entre os que não aumentam o esforço.
+\end{itemize}
+
+\textbf{Otimização e controle.}
+\begin{itemize}
+\item Incluir o esforço da válvula como restrição ou como termo da função
+custo.
+\item Incluir perturbações de vazão no cenário de avaliação.
+\item Compensar a folga e ajustar as bandas da malha de posição.
+\end{itemize}
+
+% =====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{ogata2010}
+OGATA, K. \textit{Engenharia de controle moderno}. 5. ed. São Paulo: Pearson
+Prentice Hall, 2010.
+
+\bibitem{rivera1986}
+RIVERA, D. E.; MORARI, M.; SKOGESTAD, S. Internal model control: PID
+controller design. \textit{Industrial \& Engineering Chemistry Process Design
+and Development}, v. 25, n. 1, p. 252--265, 1986.
+
+\bibitem{ljung1999}
+LJUNG, L. \textit{System identification: theory for the user}. 2. ed. Upper
+Saddle River: Prentice Hall, 1999.
+
+\bibitem{gaing2004}
+GAING, Z.-L. A particle swarm optimization approach for optimum design of PID
+controller in AVR system. \textit{IEEE Transactions on Energy Conversion},
+v. 19, n. 2, p. 384--391, 2004.
+
+\bibitem{kennedy1995}
+KENNEDY, J.; EBERHART, R. Particle swarm optimization. In:
+\textit{Proceedings of the IEEE International Conference on Neural Networks},
+Perth, 1995, p. 1942--1948.
+
+\bibitem{storn1997}
+STORN, R.; PRICE, K. Differential evolution: a simple and efficient heuristic
+for global optimization over continuous spaces. \textit{Journal of Global
+Optimization}, v. 11, n. 4, p. 341--359, 1997.
+
+\bibitem{karaboga2005}
+KARABOGA, D. \textit{An idea based on honey bee swarm for numerical
+optimization}. Technical Report TR06. Kayseri: Erciyes University, 2005.
+
+\bibitem{derrac2011}
+DERRAC, J.; GARCÍA, S.; MOLINA, D.; HERRERA, F. A practical tutorial on the
+use of nonparametric statistical tests as a methodology for comparing
+evolutionary and swarm intelligence algorithms. \textit{Swarm and
+Evolutionary Computation}, v. 1, n. 1, p. 3--18, 2011.
+
+\bibitem{jaaskelainen2009}
+JÄÄSKELÄINEN, H. Engine exhaust back pressure. \textit{DieselNet Technology
+Guide}, 2009.
+
+\end{thebibliography}
+
+\end{document}
