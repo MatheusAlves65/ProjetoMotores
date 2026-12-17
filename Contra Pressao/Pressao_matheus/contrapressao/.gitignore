@@ -3,3 +3,6 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
+matlab/plantas_identificadas.mat
+matlab/resultados_otimizacao.mat
+matlab/resultados_*.mat

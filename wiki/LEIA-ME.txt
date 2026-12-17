@@ -1,0 +1,2 @@
+Estas são as páginas da wiki do GitHub (https://github.com/MatheusAlves65/ProjetoMotores/wiki).
+Para publicar, copie os .md desta pasta para um clone de ProjetoMotores.wiki.git e faça push.
