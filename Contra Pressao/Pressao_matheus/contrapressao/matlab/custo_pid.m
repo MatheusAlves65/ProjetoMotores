@@ -2,7 +2,6 @@ function [J, info] = custo_pid(ganhos, planta, ref, S)
 %CUSTO_PID  Função de custo da proposta, avaliada no simulador:
 %
 %   J = w1·Mp/Mp_ref + w2·|e_ss|/e_ss,ref + w3·Tr/Tr_ref + w4·Ts/Ts_ref
-%       + penal·max(0, partidas/s − part_max)
 %
 %   ref = custo_pid([138.2 722.9 1.77], 'A')        referências (controlador de base)
 %   J   = custo_pid([kp ki kd], 'A', ref)           custo de outro conjunto de ganhos
@@ -15,8 +14,8 @@ function [J, info] = custo_pid(ganhos, planta, ref, S)
 %     As sementes são fixas: os mesmos ganhos dão sempre o mesmo J.
 %   - Tr ou Ts que não existem (não chegou a 90 % / não acomodou) valem a duração do
 %     degrau (pior caso). Simulação com NaN ou saída sempre saturada: J = 1e3.
-%   - Esforço de controle: partidas da válvula por segundo acima de part_max são
-%     penalizadas (sem isso o ótimo faz a válvula trepidar).
+%   - Esforço de controle: não entra em J (como na proposta). As partidas da válvula
+%     por segundo saem em info.partidas_s, para analisar o esforço depois.
 %   - ref: struct com Mp_pct, ess_mbar, Tr_s, Ts_s (com os pisos de S.custo.piso).
 %     Com ref do próprio controlador de base, J_base ≈ 1 e J < 1 é melhor que ele.
 %
@@ -27,6 +26,9 @@ if nargin < 4 || isempty(S), S = plantas_contrapressao(); end
 c = S.custo;
 calc_ref = nargin < 3 || isempty(ref);
 
+opc_m = struct();                                         % definição do Ts
+if isfield(c, 'ts_modo'),    opc_m.ts_modo = c.ts_modo;       end
+if isfield(c, 'faixa_mbar'), opc_m.faixa_mbar = c.faixa_mbar; end
 nsem = numel(c.sementes);
 R = zeros(nsem, 5);                                       % Mp ess Tr Ts partidas
 falhou = false;
@@ -35,7 +37,7 @@ for i = 1:nsem
     if any(~isfinite(r.p)) || all(r.u >= S.valv.u_max) || all(r.u <= 0)
         falhou = true; break
     end
-    [m, part] = metricas_resposta(r, c.sinal);
+    [m, part] = metricas_resposta(r, c.sinal, opc_m);
     dur = [m.dur_s];
     Tr = [m.Tr_s];  Tr(isnan(Tr)) = dur(isnan(Tr));
     Tset = [m.Ts_s]; Tset(isnan(Tset)) = dur(isnan(Tset));
@@ -60,11 +62,10 @@ end
 den = [max(ref.Mp_pct, c.piso(1)) max(ref.ess_mbar, c.piso(2)) ...
        max(ref.Tr_s, c.piso(3)) max(ref.Ts_s, c.piso(4))];
 parc = (R(:, 1:4) ./ den) .* c.w;                         % nsem x 4
-pen  = c.penal * max(0, R(:, 5) - c.part_max);
-Jsem = sum(parc, 2) + pen;
+Jsem = sum(parc, 2);
 J = mean(Jsem);
 med = mean(R, 1);
 info = struct('falhou', false, 'Mp_pct', med(1), 'ess_mbar', med(2), 'Tr_s', med(3), ...
               'Ts_s', med(4), 'partidas_s', med(5), 'J_sementes', Jsem', ...
-              'parcelas', mean(parc, 1), 'penalidade', mean(pen));
+              'parcelas', mean(parc, 1));
 end

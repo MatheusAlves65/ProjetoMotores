@@ -18,10 +18,15 @@ function [m, partidas_s] = metricas_resposta(r, sinal, opc)
 %   Tr: 10 % -> 90 %, mesmo sinal do Mp
 %   Ts: primeiro instante a partir do qual a média móvel de filtro_ts s fica na faixa
 %       por 'permanencia' s; faixa = max(banda_pct % de |Δ|, k_sigma · desvio em regime)
+%       (ts_modo = 'antigo'). Com ts_modo = 'novo' (padrão): faixa FIXA =
+%       max(banda_pct % de |Δ|, faixa_mbar) e Ts = instante logo após a ÚLTIMA saída
+%       da faixa, desde que fique nela pelo menos 'permanencia' s até o fim do degrau
+%       (senão NaN). O modo antigo premiava a oscilação: quanto maior o desvio no fim
+%       do degrau, mais larga a faixa e mais cedo a resposta "acomodava".
 
 if nargin < 2 || isempty(sinal), sinal = 'p'; end
 d = struct('filtro_mp', 0.2, 'filtro_ts', 1.0, 'banda_pct', 5, 'k_sigma', 3, ...
-           'permanencia', 2.0, 'janela_ss', 3.0);
+           'permanencia', 2.0, 'janela_ss', 3.0, 'ts_modo', 'novo', 'faixa_mbar', 5);
 if nargin >= 3 && ~isempty(opc)
     for f = fieldnames(opc)', d.(f{1}) = opc.(f{1}); end
 end
@@ -46,12 +51,23 @@ for q = 1:numel(ini)
     ss = tt >= dur - d.janela_ss;
     ess = mean(rr - yy(ss));
     yts = mm(yy, am(d.filtro_ts));
-    faixa = max(d.banda_pct / 100 * abs(D), d.k_sigma * std(yts(ss)));
-    dentro = abs(yts - rr) <= faixa;
-    n = am(d.permanencia);  Tset = NaN;  corrida = 0;
-    for i = 1:numel(dentro)
-        if dentro(i), corrida = corrida + 1; else, corrida = 0; end
-        if corrida >= n, Tset = tt(i - n + 1); break, end
+    n = am(d.permanencia);  Tset = NaN;
+    if strcmp(d.ts_modo, 'antigo')
+        faixa = max(d.banda_pct / 100 * abs(D), d.k_sigma * std(yts(ss)));
+        dentro = abs(yts - rr) <= faixa;
+        corrida = 0;
+        for i = 1:numel(dentro)
+            if dentro(i), corrida = corrida + 1; else, corrida = 0; end
+            if corrida >= n, Tset = tt(i - n + 1); break, end
+        end
+    else
+        faixa = max(d.banda_pct / 100 * abs(D), d.faixa_mbar / 1000);
+        fora = find(abs(yts - rr) > faixa, 1, 'last');
+        if isempty(fora)
+            Tset = 0;
+        elseif numel(yts) - fora >= n
+            Tset = tt(fora + 1);
+        end
     end
     m(end+1) = struct('delta_mbar', 1000*D, 'Mp_pct', 100*Mp, 'Mp_mbar', 1000*Mp*abs(D), ...
                       'ess_mbar', 1000*ess, 'Tr_s', Tr, 'Ts_s', Tset, 'dur_s', dur); %#ok<AGROW>
