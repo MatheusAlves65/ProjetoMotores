@@ -20,6 +20,7 @@
 |---|---|---|
 | Firmware CAN Input | `Container 22/CanInput_Container22` | [[Container-22-Firmware-CanInput]] |
 | Painel de controle MATLAB (NMOG) | `Container 22/NMOG_matlab_container_22` | [[Container-22-NMOG-MATLAB]] |
+| Contrapressão no escape (PID da válvula borboleta, ESP32) | `Contra Pressao/` | [[Container-22-Contra-Pressao]] |
 
 ## Diferenças em relação ao Container 17
 
